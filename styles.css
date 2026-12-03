@@ -136,8 +136,21 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   background: radial-gradient(circle, var(--accent-soft), transparent 65%);
   filter: blur(10px);
 }
+.hero__grid { display: grid; grid-template-columns: 1fr 340px; gap: 64px; align-items: center; }
+.hero__text { min-width: 0; }
+.portrait { margin: 0; position: relative; }
+.portrait::before { /* offset accent frame */
+  content: ""; position: absolute; inset: 0; transform: translate(14px, 14px);
+  border: 1px solid var(--accent); border-radius: 28px;
+}
+.portrait img {
+  position: relative; display: block; width: 100%; height: auto;
+  aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%;
+  border-radius: 28px; background: var(--bg-alt);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.35);
+}
 .hero__title {
-  font: 400 clamp(56px, 11vw, 148px)/0.92 var(--serif);
+  font: 400 clamp(56px, 9vw, 124px)/0.92 var(--serif);
   letter-spacing: -0.025em; margin: 28px 0 36px;
 }
 .hero__title em { font-style: italic; color: var(--accent); }
@@ -283,6 +296,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border-bottom: 1px solid var(--line); padding-bottom: 4px; transition: border-color 0.25s, color 0.25s;
 }
 .contact__email:hover { color: var(--accent); border-color: var(--accent); }
+.contact__lines { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px 40px; }
 .contact .hero__cta { justify-content: center; }
 
 .footer { border-top: 1px solid var(--line); padding: 28px 0; font-size: 13px; color: var(--muted); }
@@ -302,6 +316,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .nav__links { display: none; }
+  .hero__grid { grid-template-columns: 1fr; gap: 0; }
+  .portrait { order: -1; width: 180px; margin-bottom: 32px; }
+  .portrait::before { transform: translate(8px, 8px); border-radius: 20px; }
+  .portrait img { border-radius: 20px; }
   .theme-toggle { margin-left: auto; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stats div:nth-child(3) { border-left: 0; padding-left: 0; }

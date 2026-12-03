@@ -44,7 +44,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
   try {
     const res = await fetch("https://api.github.com/users/sdventan/repos?sort=pushed&per_page=12");
     if (!res.ok) throw new Error(res.status);
-    const repos = (await res.json()).filter((r) => !r.fork).slice(0, 3);
+    const repos = (await res.json()).filter((r) => !r.fork && r.name !== "sdventan.github.io").slice(0, 3);
     if (!repos.length) throw new Error("none");
     list.innerHTML = repos.map((r) => `
       <li class="repo">
