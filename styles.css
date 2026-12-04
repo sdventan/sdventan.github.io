@@ -341,7 +341,7 @@ p { text-wrap: pretty; }
 .work { overflow-x: clip; padding: 104px 0 72px; }
 .work .section__lede { max-width: 62ch; }
 .section__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-.flow { margin-top: 36px; --sw: clamp(300px, min(54vw, (100svh - 516px) * 1.6), 720px); }
+.flow { margin-top: 36px; --sw: clamp(300px, min(54vw, (100svh - 544px) * 1.6), 720px); }
 .flow__stage {
   position: relative;
   height: calc(var(--sw) * 0.625);
@@ -370,7 +370,7 @@ html:not(.js) .flow__controls { display: none; }
 .flow__controls { display: flex; align-items: center; gap: 6px; }
 .flow__count { margin: 0; min-width: 52px; text-align: center; font: 500 14px/1 var(--mono); color: var(--muted); }
 
-.flow__details { margin-top: 32px; }
+.flow__details { margin-top: 60px; }
 .js .flow__details { display: grid; }
 .js .project {
   grid-area: 1 / 1;
