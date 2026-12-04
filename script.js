@@ -153,7 +153,7 @@ function updateHero(y) {
   hero.style.opacity = (1 - p * 0.45).toFixed(3);
   if (reduceMotion) return;
   hero.style.transform = p ? `scale(${(1 - p * 0.05).toFixed(4)})` : "";
-  heroPhoto.style.transform = `translateX(-50%) translateY(${(y * 0.1).toFixed(1)}px)`;
+  heroPhoto.style.transform = `translateX(-42%) translateY(${(y * 0.1).toFixed(1)}px)`;
 }
 
 /* ---------- Work gallery: a 3D carousel ---------- */
@@ -192,7 +192,8 @@ function layoutFlow() {
 function go(i) { current = (i + N) % N; layoutFlow(); }
 $("flowPrev").addEventListener("click", () => go(current - 1));
 $("flowNext").addEventListener("click", () => go(current + 1));
-$("flow").addEventListener("keydown", (e) => {
+$("work").addEventListener("keydown", (e) => {
+  if (e.target.closest("input, textarea")) return;
   if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
   if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
 });
@@ -333,11 +334,25 @@ function updateExp() {
 
 /* ---------- Education: the time where each school is ---------- */
 const clocks = [...document.querySelectorAll("time[data-tz]")];
+const eduApart = $("eduApart");
+// Minutes a time zone is ahead of UTC right now (follows daylight saving)
+function tzOffset(tz, d) {
+  const p = {};
+  new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })
+    .formatToParts(d).forEach((x) => { p[x.type] = Number(x.value); });
+  return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(d / 60000) * 60000) / 60000;
+}
 function tick() {
   const now = new Date();
   clocks.forEach((c) => {
-    c.textContent = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: c.dataset.tz }).format(now);
+    const tz = c.dataset.tz;
+    c.textContent = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).format(now);
+    const h = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(now));
+    c.parentElement.dataset.sky = h >= 6 && h < 18 ? "day" : "night";
   });
+  if (eduApart && clocks.length === 2) {
+    eduApart.textContent = Math.round(Math.abs(tzOffset(clocks[1].dataset.tz, now) - tzOffset(clocks[0].dataset.tz, now)) / 60);
+  }
 }
 tick();
 setInterval(tick, 20000);

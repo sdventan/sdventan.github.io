@@ -54,7 +54,8 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 92px;
+  /* No offset: every section's own top padding clears the floating nav */
+  scroll-padding-top: 0;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior-y: none;
 }
@@ -253,7 +254,8 @@ p { text-wrap: pretty; }
 .hero__photo {
   position: absolute; left: 50%; bottom: 0; z-index: 1;
   width: min(77svh, 840px, 118vw);
-  transform: translateX(-50%);
+  /* The head sits at 42% of the photo's width: centre the head, not the body */
+  transform: translateX(-42%);
 }
 .hero__photo img { width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 
@@ -334,8 +336,12 @@ p { text-wrap: pretty; }
 .js .reveal.is-in { opacity: 1; transform: none; }
 
 /* ---------- Work gallery ---------- */
-.work { overflow-x: clip; }
-.flow { margin-top: 64px; --sw: clamp(290px, 54vw, 680px); }
+/* On a laptop the whole section fits one screen: the covers take whatever
+   height is left after the heading and the project text */
+.work { overflow-x: clip; padding: 104px 0 72px; }
+.work .section__lede { max-width: 62ch; }
+.section__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.flow { margin-top: 36px; --sw: clamp(300px, min(54vw, (100svh - 516px) * 1.6), 720px); }
 .flow__stage {
   position: relative;
   height: calc(var(--sw) * 0.625);
@@ -361,10 +367,10 @@ html:not(.js) .flow__stage { display: flex; gap: 16px; height: auto; overflow-x:
 html:not(.js) .flow__slide { position: static; flex: 0 0 auto; transform: none; width: min(80vw, 520px); }
 html:not(.js) .flow__controls { display: none; }
 
-.flow__controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 36px; }
+.flow__controls { display: flex; align-items: center; gap: 6px; }
 .flow__count { margin: 0; min-width: 52px; text-align: center; font: 500 14px/1 var(--mono); color: var(--muted); }
 
-.flow__details { max-width: 720px; margin: 40px auto 0; text-align: center; }
+.flow__details { margin-top: 32px; }
 .js .flow__details { display: grid; }
 .js .project {
   grid-area: 1 / 1;
@@ -376,11 +382,19 @@ html:not(.js) .flow__controls { display: none; }
   transition: opacity 500ms ease 120ms, transform 700ms var(--ease) 120ms, visibility 0s;
 }
 html:not(.js) .project + .project { margin-top: 56px; }
-.project__when { margin: 0 0 10px; font: 500 13px/1.4 var(--mono); color: var(--muted); }
-.project h3 { margin: 0 0 14px; font-size: clamp(24px, 3vw, 30px); line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
-.project p { margin: 0 0 14px; color: var(--ink-2); }
-.project .project__stack { color: var(--muted); font-size: 15px; }
-.project .project__links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+/* Title and links on the left, the story on the right */
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: 56px;
+}
+.project__when { grid-area: 1 / 1; margin: 0 0 10px; font: 500 13px/1.4 var(--mono); color: var(--muted); }
+.project h3 { grid-area: 2 / 1; align-self: start; margin: 0; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
+.project p { margin: 0; color: var(--ink-2); }
+.project > p:not([class]) { grid-column: 2; grid-row: 1 / 3; font-size: 15.5px; line-height: 1.6; }
+.project .project__stack { grid-area: 3 / 2; margin-top: 12px; color: var(--muted); font-size: 14.5px; }
+.project .project__links { grid-area: 3 / 1; align-self: end; display: flex; gap: 24px; flex-wrap: wrap; margin-top: 12px; }
 .project__links span { color: var(--muted); font-size: 15px; }
 
 .more { margin-top: 96px; }
@@ -398,7 +412,7 @@ html:not(.js) .project + .project { margin-top: 56px; }
 .more__lang { font: 500 12.5px/1 var(--mono); color: var(--muted); }
 
 /* ---------- Skills ---------- */
-.skills__grid { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+.skills__grid { display: grid; grid-template-columns: 9fr 14fr; gap: 56px; align-items: center; }
 .tools {
   list-style: none; margin: 40px 0 0; padding: 0;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 8px;
@@ -437,19 +451,34 @@ html:not(.js) .project + .project { margin-top: 56px; }
 
 .skills__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .skill { background: var(--surface); border-radius: 18px; padding: 28px; transition: background-color 300ms ease; }
+/* The wide card is split on the same line as the two cards above it
+   (half the 16px gap plus both cards' 28px padding, twice: 72px), so
+   its tool list starts exactly where the right card's text starts */
+.skill--wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 72px; }
+.skill--wide .skill__glyph { grid-area: 1 / 1; }
+.skill--wide .skill__text { grid-area: 2 / 1; }
+.skill--wide .skill__tools { grid-area: 2 / 2; align-self: start; margin-top: 2px; }
 .skill.is-lit { background: var(--surface-2); }
 [data-theme="light"] .skill.is-lit { background: var(--raised); }
-.skill--wide { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px 28px; align-items: start; }
-.skill--wide .skill__glyph { margin: 0; }
-.skill--wide .inline { margin-top: 30px; }
 .skill__glyph {
   width: 34px; height: 34px; margin-bottom: 26px;
   fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
-.skill h3 { margin: 0 0 10px; font-size: 20px; font-weight: 600; line-height: 1.25; }
-.skill p { margin: 0 0 20px; color: var(--muted); font-size: 15.5px; }
-.inline { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; font-size: 14.5px; color: var(--ink-2); line-height: 1.8; }
-.inline li:not(:last-child)::after { content: "·"; margin: 0 8px; color: var(--faint); }
+.skill h3 { margin: 0 0 10px; font-size: 20px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.skill p { margin: 0; color: var(--muted); font-size: 15.5px; text-wrap: pretty; }
+/* Tools as a plain two-column list, so every name starts on a straight line.
+   The first column fits "PyTorch Geometric" and is the same in every card. */
+.skill__tools {
+  list-style: none; margin: 22px 0 0; padding: 0;
+  display: grid; grid-template-columns: 10em minmax(0, 1fr); gap: 7px 12px;
+  font-size: 14.5px; line-height: 1.45; color: var(--ink-2);
+}
+.skill__tools li { display: flex; align-items: center; gap: 9px; }
+.skill__tools li::before {
+  content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--faint); transition: background-color 300ms ease;
+}
+.skill.is-lit .skill__tools li::before { background: var(--accent); }
 
 /* ---------- About ---------- */
 .about__grid { display: grid; grid-template-columns: 7fr 5fr; gap: 72px; align-items: center; }
@@ -533,28 +562,52 @@ html:not(.js) .deck__next { display: none; }
 .job p:last-child { margin: 0; max-width: 62ch; color: var(--muted); }
 
 /* ---------- Education ---------- */
-.edu__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; align-items: start; }
-.school { background: var(--surface); border-radius: 20px; padding: 32px; }
-.school:nth-child(2) { margin-top: 56px; }
-.school__place {
-  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  margin: 0 0 56px !important; font-size: 14px; color: var(--muted);
+/* Two equal cards, linked by how far apart the two campuses' clocks are */
+.edu__grid { display: grid; grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr); margin-top: 48px; }
+.school {
+  display: flex; flex-direction: column;
+  background: var(--surface); border-radius: 20px; padding: 32px 36px 34px;
 }
-.clock { font-family: var(--mono); font-size: 13px; }
-.clock time { color: var(--ink); }
-.school h3 { margin: 0 0 6px; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
+.school__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 64px; }
+.school__logo { height: 62px; width: auto; flex: none; }
+.school__clock { margin: 0; display: grid; justify-items: end; gap: 6px; text-align: right; }
+.school__now {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 500 20px/1 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.school__sky { width: 17px; height: 17px; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linecap: round; }
+.school__now[data-sky="day"] .school__sky--night, .school__now[data-sky="night"] .school__sky--day { display: none; }
+.school__place { font-size: 14px; color: var(--muted); }
+.school h3 { margin: 0 0 6px; font-size: clamp(22px, 2.2vw, 27px); line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 .school p { margin: 0; }
-.school p + p { margin-top: 4px; }
 .school__sub { color: var(--muted); }
-.school .school__meta { margin-top: 18px; color: var(--ink-2); font-size: 15.5px; }
+.school .school__degree { margin-top: 4px; }
+.school .school__meta { margin-top: auto; padding-top: 32px; color: var(--ink-2); font-size: 15.5px; }
+
+.edu__apart {
+  position: relative; align-self: center; justify-self: center;
+  width: 84px; height: 84px; margin: 0; border-radius: 50%;
+  display: grid; place-content: center; gap: 4px; text-align: center;
+  background: var(--raised);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--line);
+}
+/* A short line ties the badge to each card */
+.edu__apart::before, .edu__apart::after {
+  content: ""; position: absolute; top: 50%; width: 10px; height: 1.5px; background: var(--stroke);
+}
+.edu__apart::before { right: 100%; }
+.edu__apart::after { left: 100%; }
+.edu__apart b { font-size: 28px; line-height: 1; font-weight: 600; }
+.edu__apart span { font-size: 11.5px; line-height: 1.15; color: var(--muted); max-width: 7ch; }
 
 /* ---------- Outside ---------- */
 .outside__grid { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+/* Titles start at the same height in every card (just under the outlined
+   word), so cards side by side line up however long their text is */
 .hobby {
   position: relative; overflow: hidden;
-  min-height: 240px; padding: 28px 28px 32px;
+  padding: 150px 28px 32px;
   border-radius: 20px; background: var(--surface);
-  display: flex; flex-direction: column; justify-content: flex-end;
 }
 .hobby:nth-child(1), .hobby:nth-child(4) { grid-column: span 7; }
 .hobby:nth-child(2), .hobby:nth-child(3) { grid-column: span 5; }
@@ -646,7 +699,6 @@ html:not(.js) .deck__next { display: none; }
   resize: vertical;
 }
 .msg input:focus-visible, .msg textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.msg__note { margin: 0; font-size: 13px; color: var(--muted); }
 
 .toast {
   position: fixed; left: 50%; bottom: 24px; z-index: 70;
@@ -669,6 +721,12 @@ html:not(.js) .deck__next { display: none; }
   .hero__scroll { display: none; }
 
   .skills__grid, .about__grid, .contact__grid { grid-template-columns: 1fr; gap: 48px; }
+  .work { padding: 112px 0 96px; }
+  .flow { --sw: clamp(290px, 64vw, 600px); }
+  .project { display: block; }
+  .project h3 { margin-bottom: 14px; }
+  .project .project__stack { margin-top: 14px; }
+  .project .project__links { margin-top: 18px; }
   .tools { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .exp__grid { grid-template-columns: 1fr; gap: 0; }
   .exp__year { display: none; }
@@ -689,16 +747,13 @@ html:not(.js) .deck__next { display: none; }
   .sheet { border-radius: 24px 24px 0 0; }
   .hero__marquee { top: 46%; }
 
-  .flow { --sw: 82vw; margin-top: 44px; }
-  .flow__details { text-align: left; }
-  .project .project__links { justify-content: flex-start; }
+  .flow { --sw: 82vw; }
 
   .tools { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 4px; }
   .tools li { font-size: 11.5px; }
   .skills__cards { grid-template-columns: 1fr; }
-  .skill--wide { grid-template-columns: 1fr; }
-  .skill--wide .skill__glyph { margin-bottom: 18px; }
-  .skill--wide .inline { margin-top: 0; }
+  .skill--wide { display: block; }
+  .skill--wide .skill__tools { margin-top: 22px; }
   .skill { padding: 24px; }
 
   .about__id { align-items: flex-start; }
@@ -706,11 +761,18 @@ html:not(.js) .deck__next { display: none; }
   .deck { width: 240px; height: 300px; }
 
   .edu__grid { grid-template-columns: 1fr; }
-  .school:nth-child(2) { margin-top: 0; }
   .school { padding: 26px; }
-  .school__place { margin-bottom: 40px !important; }
+  .school__top { margin-bottom: 44px; }
+  .school__logo { height: 50px; }
+  .school__now { font-size: 17px; }
+  /* Stacked: the badge sits between the cards, tied to both from above and below */
+  .edu__apart { margin: 12px 0; width: 80px; height: 80px; }
+  .edu__apart b { font-size: 24px; }
+  .edu__apart::before, .edu__apart::after { top: auto; left: 50%; right: auto; width: 1.5px; height: 12px; }
+  .edu__apart::before { bottom: 100%; }
+  .edu__apart::after { top: 100%; }
 
-  .hobby, .hobby:nth-child(n) { grid-column: 1 / -1; min-height: 200px; }
+  .hobby, .hobby:nth-child(n) { grid-column: 1 / -1; padding-top: 118px; }
   .hobby::before { font-size: 110px; }
 
   .more__list a { grid-template-columns: 1fr; gap: 4px; }

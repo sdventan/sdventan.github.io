@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
   <script>
     (function () {
       var d = document.documentElement, t = null;
@@ -98,10 +98,21 @@
           <h2 class="type">Selected Work</h2>
           <p class="section__lede reveal">Research, machine learning, and software that real customers and staff use every day.</p>
         </div>
-        <a class="btn btn--line btn--sm reveal" href="https://github.com/sdventan?tab=repositories" target="_blank" rel="noopener">
-          All Repositories
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9.5 8H16v6.5" /></svg>
-        </a>
+        <div class="section__tools reveal">
+          <div class="flow__controls">
+            <button class="icon-btn icon-btn--line" id="flowPrev" type="button" aria-label="Previous project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>
+            </button>
+            <p class="flow__count" aria-live="polite"><span id="flowNow">1</span> / 5</p>
+            <button class="icon-btn icon-btn--line" id="flowNext" type="button" aria-label="Next project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+            </button>
+          </div>
+          <a class="btn btn--line btn--sm" href="https://github.com/sdventan?tab=repositories" target="_blank" rel="noopener">
+            All Repositories
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9.5 8H16v6.5" /></svg>
+          </a>
+        </div>
       </div>
 
       <div class="flow" id="flow">
@@ -111,15 +122,6 @@
           <div class="flow__slide"><img src="assets/work/vending-inventory.webp" alt="" width="1200" height="750" draggable="false" loading="lazy" /></div>
           <div class="flow__slide"><img src="assets/work/phone-case-ordering.webp" alt="" width="1200" height="750" draggable="false" loading="lazy" /></div>
           <div class="flow__slide"><img src="assets/work/backyard-live.webp" alt="" width="1200" height="750" draggable="false" loading="lazy" /></div>
-        </div>
-        <div class="flow__controls">
-          <button class="icon-btn icon-btn--line" id="flowPrev" type="button" aria-label="Previous project">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>
-          </button>
-          <p class="flow__count" aria-live="polite"><span id="flowNow">1</span> / 5</p>
-          <button class="icon-btn icon-btn--line" id="flowNext" type="button" aria-label="Next project">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
-          </button>
         </div>
       </div>
 
@@ -216,7 +218,7 @@
             <svg class="skill__glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 26h22M9 22v-7M15 22V8M21 22v-10M27 22v-4" /></svg>
             <h3>Data &amp; Machine Learning</h3>
             <p>Cleaning messy records, building models, and explaining what they found to people who don't read code.</p>
-            <ul class="inline">
+            <ul class="skill__tools">
               <li>Python</li><li>R</li><li>SQL</li><li>TensorFlow</li><li>Keras</li><li>PyTorch</li><li>PyTorch Geometric</li><li>NetworkX</li><li>scikit-learn</li><li>SHAP</li>
             </ul>
           </article>
@@ -224,17 +226,17 @@
             <svg class="skill__glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9 4 16l7 7M21 9l7 7-7 7M18.5 6l-5 20" /></svg>
             <h3>Full-Stack Development</h3>
             <p>Web apps with real databases behind them, planned from requirements and state diagrams before the first line of code.</p>
-            <ul class="inline">
+            <ul class="skill__tools">
               <li>JavaScript</li><li>TypeScript</li><li>Node.js</li><li>Express</li><li>Next.js</li><li>PostgreSQL</li><li>AWS</li><li>Claude API</li>
             </ul>
           </article>
           <article class="skill skill--wide reveal" data-group="ops">
             <svg class="skill__glyph" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="3" /><path d="m14 12.5 5 3.5-5 3.5z" /></svg>
-            <div>
-              <h3>Analysis, Automation &amp; Editing</h3>
+            <div class="skill__text">
+              <h3>Analytics, Bots &amp; Video</h3>
               <p>Dashboards for the people making decisions, bots for the manual work, and video for the story around it.</p>
             </div>
-            <ul class="inline">
+            <ul class="skill__tools">
               <li>Tableau</li><li>Power BI</li><li>Excel</li><li>Blue Prism</li><li>Premiere Pro</li><li>After Effects</li><li>Photoshop</li>
             </ul>
           </article>
@@ -246,7 +248,7 @@
     <section class="section about" id="about">
       <div class="wrap about__grid">
         <div class="about__main">
-          <h2 class="type">Analyst By Training, Builder By Habit</h2>
+          <h2 class="type">Analyze The Data, Build On Insights</h2>
           <div class="about__id reveal">
             <img class="about__avatar" src="assets/headshot.jpg" alt="" width="900" height="900" loading="lazy" />
             <div>
@@ -327,19 +329,34 @@
     <section class="section edu" id="education">
       <div class="wrap">
         <h2 class="type">Two Schools, Two Countries</h2>
+        <p class="section__lede reveal">Both degrees finish in May 2027.</p>
+        <!-- Logos from Wikimedia Commons: UH mark (public domain); AIM logo 2017 (CC BY-SA 4.0) -->
         <div class="edu__grid">
           <article class="school reveal">
-            <p class="school__place"><span>Houston, Texas</span><span class="clock">Local time <time data-tz="America/Chicago"></time></span></p>
+            <div class="school__top">
+              <img class="school__logo" src="assets/schools/uh.svg" alt="" width="65" height="62" />
+              <p class="school__clock">
+                <span class="school__now" data-sky="day"><svg class="school__sky school__sky--day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg><svg class="school__sky school__sky--night" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z" /></svg><time data-tz="America/Chicago" aria-label="Local time in Houston">&nbsp;</time></span>
+                <span class="school__place">Houston, Texas</span>
+              </p>
+            </div>
             <h3>University of Houston</h3>
             <p class="school__sub">C. T. Bauer College of Business</p>
-            <p>BBA in Management Information Systems</p>
-            <p class="school__meta">GPA 3.58. Graduating May 2027.</p>
+            <p class="school__degree">BBA in Management Information Systems</p>
+            <p class="school__meta">GPA 3.58</p>
           </article>
-          <article class="school reveal">
-            <p class="school__place"><span>Makati City, Philippines</span><span class="clock">Local time <time data-tz="Asia/Manila"></time></span></p>
+          <p class="edu__apart reveal" style="--d: 220ms"><b id="eduApart">14</b> <span>hours apart</span></p>
+          <article class="school reveal" style="--d: 120ms">
+            <div class="school__top">
+              <img class="school__logo" src="assets/schools/aim.svg" alt="" width="86" height="62" />
+              <p class="school__clock">
+                <span class="school__now" data-sky="night"><svg class="school__sky school__sky--day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg><svg class="school__sky school__sky--night" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z" /></svg><time data-tz="Asia/Manila" aria-label="Local time in Makati City">&nbsp;</time></span>
+                <span class="school__place">Makati City, Philippines</span>
+              </p>
+            </div>
             <h3>Asian Institute of Management</h3>
-            <p>BS in Data Science and Business Administration</p>
-            <p class="school__meta">GPA 3.54 and three semesters on the Dean's List. Graduating May 2027.</p>
+            <p class="school__degree">BS in Data Science and Business Administration</p>
+            <p class="school__meta">GPA 3.54, with three semesters on the Dean's List</p>
           </article>
         </div>
       </div>
@@ -356,7 +373,7 @@
           </li>
           <li class="hobby reveal" data-word="Cut">
             <h3>Editing Frame By Frame</h3>
-            <p>I edit videos in Premiere Pro and photos in Photoshop. It's good practice for telling a clear story with the material you have.</p>
+            <p>I edit videos in Premiere Pro and photos in Photoshop. It's practice in telling a clear story.</p>
           </li>
           <li class="hobby reveal" data-word="Art">
             <h3>Music And Art</h3>
@@ -434,13 +451,12 @@
       <label>Your Name<input name="name" type="text" autocomplete="name" required /></label>
       <label>Your Email<input name="email" type="email" autocomplete="email" required /></label>
       <label>Message<textarea name="message" rows="5" required></textarea></label>
-      <p class="msg__note">This opens your email app with everything filled in, so nothing is stored here.</p>
       <button class="btn" type="submit">Open In Email</button>
     </form>
   </div>
 
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
-  <script src="script.js?v=21"></script>
+  <script src="script.js?v=22"></script>
 </body>
 </html>
