@@ -152,22 +152,25 @@ function updateStack() {
   });
 }
 
-/* Experience: the big year follows the entry you're reading */
-const yearEl = document.getElementById("year");
+/* Experience: the big year follows the entry you're reading, cross-fading
+   from the old year to the new one in the same spot */
+const yearBox = document.querySelector(".exp__year");
+function showYear(y) {
+  const spans = [...yearBox.children];
+  const current = spans.pop();
+  spans.forEach((s) => s.remove()); // drop any year still fading out
+  if (current.textContent === y) { current.classList.remove("is-hidden"); return; }
+  const next = document.createElement("span");
+  next.className = "is-hidden";
+  next.textContent = y;
+  yearBox.append(next);
+  next.getBoundingClientRect(); // start from transparent
+  next.classList.remove("is-hidden");
+  current.classList.add("is-hidden");
+  setTimeout(() => current.remove(), 500);
+}
 const yearIO = new IntersectionObserver((entries) => {
-  entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const y = e.target.dataset.year;
-    if (yearEl.textContent === y) return;
-    const down = Number(y) < Number(yearEl.textContent);
-    yearEl.textContent = y;
-    if (!reduceMotion) {
-      yearEl.animate(
-        [{ transform: `translateY(${down ? 60 : -60}%)`, opacity: 0 }, { transform: "none", opacity: 1 }],
-        { duration: 520, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
-      );
-    }
-  });
+  entries.forEach((e) => { if (e.isIntersecting) showYear(e.target.dataset.year); });
 }, { rootMargin: "-40% 0px -55% 0px" });
 document.querySelectorAll(".job[data-year]").forEach((el) => yearIO.observe(el));
 

@@ -240,7 +240,9 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .exp .section-title em { color: var(--night-accent); }
 .exp__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 64px; margin-top: 80px; }
 .exp__year { position: sticky; top: 30vh; align-self: start; height: 1em; font: 400 clamp(120px, 15vw, 220px)/1 var(--serif); color: var(--night-ink); overflow: hidden; }
-.exp__year span { display: block; }
+.exp__year { display: grid; }
+.exp__year span { grid-area: 1 / 1; transition: opacity 450ms ease-in-out; }
+.exp__year span.is-hidden { opacity: 0; }
 .exp__list { display: grid; gap: 88px; padding-top: 10px; }
 .job__when { color: var(--night-muted); font-size: 15px; }
 .job h3 { font: 400 clamp(30px, 3vw, 42px)/1.08 var(--serif); margin-top: 8px; }
