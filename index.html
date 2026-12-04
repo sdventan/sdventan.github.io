@@ -4,332 +4,344 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Stephen Ventanilla — Data & Information Systems</title>
-  <meta name="description" content="Jan Stephen Ventanilla — dual-degree student in Management Information Systems (UH Bauer) and Data Science (Asian Institute of Management). Experience, projects and work." />
+  <meta name="description" content="Jan Stephen Ventanilla studies Management Information Systems at UH Bauer and Data Science at the Asian Institute of Management. Experience, projects and contact." />
   <meta property="og:title" content="Stephen Ventanilla — Data & Information Systems" />
-  <meta property="og:description" content="MIS @ UH Bauer · Data Science @ AIM · Class of 2027" />
+  <meta property="og:description" content="MIS at UH Bauer and Data Science at AIM, Class of 2027" />
   <meta property="og:image" content="https://sdventan.github.io/assets/headshot.jpg" />
+  <meta name="theme-color" content="#f3f0ea" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231a1917'/><text x='50%' y='54%' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-style='italic' font-size='36' fill='%23f4f1ea'>sv</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=4" />
-  <script>
-    (function () {
-      var t = localStorage.getItem("theme");
-      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231b1a17'/><text x='50%' y='56%' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-style='italic' font-size='36' fill='%23f3f0ea'>sv</text></svg>" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">Skip To Content</a>
 
   <header class="nav" id="nav">
     <div class="nav__inner">
-      <a href="#top" class="nav__mark" aria-label="Back to top"><em>sv</em></a>
+      <a href="#top" class="nav__name">Stephen Ventanilla</a>
       <nav aria-label="Sections">
         <ul class="nav__links">
+          <li><a href="#work">Work</a></li>
           <li><a href="#experience">Experience</a></li>
-          <li><a href="#projects">Projects</a></li>
           <li><a href="#education">Education</a></li>
-          <li><a href="#beyond">Beyond</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
-        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-      </button>
+      <a class="btn btn--small" href="assets/resume.pdf" download data-resume hidden>Résumé</a>
     </div>
   </header>
 
   <main id="main">
-    <!-- HERO -->
+    <!-- Hero -->
     <section class="hero" id="top">
-      <div class="wrap">
-        <div class="hero__grid">
+      <div class="hero__inner">
         <div class="hero__text">
-        <p class="eyebrow reveal"><span class="dot"></span> Houston, TX &nbsp;·&nbsp; Manila, PH</p>
-        <h1 class="hero__title reveal">
-          Jan Stephen <em>Ventanilla</em>
-        </h1>
-        <p class="hero__lede reveal">
-          I work where data meets the people who depend on it — turning raw records and manual processes
-          into systems that are accurate, simple, and actually get used.
-        </p>
-        <p class="hero__meta reveal">
-          Dual-degree student in <strong>Management Information Systems</strong> at UH Bauer and
-          <strong>Data Science &amp; Business</strong> at the Asian Institute of Management. Class of 2027.
-        </p>
-        <div class="hero__cta reveal">
-          <a class="btn btn--solid" href="#projects">See my work <span aria-hidden="true">→</span></a>
-          <a class="btn" href="https://github.com/sdventan" target="_blank" rel="noopener">GitHub</a>
-          <a class="btn" href="https://www.linkedin.com/in/sdventan" target="_blank" rel="noopener">LinkedIn</a>
-        </div>
-        </div>
-        <figure class="portrait reveal">
-          <img src="assets/headshot.jpg" alt="Portrait of Jan Stephen Ventanilla" width="900" height="900" />
-        </figure>
+          <h1 class="hero__title reveal">Hello, I'm Stephen</h1>
+          <p class="hero__role reveal" aria-hidden="true">
+            <em>a</em>
+            <span class="roles"><span class="roles__word" id="role">data analyst</span></span>
+          </p>
+          <p class="sr-only">Data analyst, full-stack developer and systems builder.</p>
+          <p class="hero__lede reveal">
+            I turn raw records and manual processes into systems people actually use, from machine learning
+            research in Manila to the inventory software that runs my vending business in Houston.
+          </p>
+          <p class="hero__meta reveal">
+            Studying Management Information Systems at UH Bauer and Data Science at the Asian Institute
+            of Management. Graduating May 2027.
+          </p>
+          <div class="hero__actions reveal">
+            <a class="btn" href="#work">See My Work</a>
+            <a class="btn btn--ghost" href="assets/resume.pdf" download data-resume hidden>Download Résumé</a>
+            <a class="link" href="#contact">Get In Touch</a>
+          </div>
         </div>
 
-        <dl class="stats reveal">
-          <div><dt>Degrees in progress</dt><dd>2</dd></div>
-          <div><dt>Roles across two countries</dt><dd>5</dd></div>
-          <div><dt>Dean's List semesters</dt><dd>3</dd></div>
+        <!-- Hanging ID badge -->
+        <div class="lanyard-wrap">
+          <div class="lanyard" id="lanyard">
+            <div class="lanyard__strap" aria-hidden="true"></div>
+            <div class="lanyard__clip" aria-hidden="true"></div>
+            <div class="badge" id="badge">
+              <div class="badge__face badge__front">
+                <span class="badge__slot" aria-hidden="true"></span>
+                <img src="assets/headshot.jpg" alt="Portrait of Jan Stephen Ventanilla" width="900" height="900" draggable="false" />
+                <p class="badge__name">Jan Stephen Ventanilla</p>
+                <p class="badge__role">MIS &amp; Data Science, Class of 2027</p>
+                <p class="badge__foot"><span>Houston</span><span>Manila</span></p>
+                <button class="badge__flip" type="button" id="badgeFront" aria-label="Flip the badge to see contact details"></button>
+              </div>
+              <div class="badge__face badge__back" id="badgeBack" inert>
+                <span class="badge__slot" aria-hidden="true"></span>
+                <p class="badge__hello">Say <em>hello</em></p>
+                <ul class="badge__links">
+                  <li><a href="mailto:sdventan@gmail.com">sdventan@gmail.com</a></li>
+                  <li><a href="tel:+17136327858">+1 (713) 632-7858</a></li>
+                  <li><a href="https://www.linkedin.com/in/sdventan" target="_blank" rel="noopener">LinkedIn</a></li>
+                  <li><a href="https://github.com/sdventan" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+                <button class="badge__back-btn" type="button" id="badgeBackBtn">Flip Back</button>
+              </div>
+            </div>
+          </div>
+          <p class="lanyard__hint" aria-hidden="true">Drag it, or tap to flip</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Work -->
+    <section class="work-section" id="work">
+      <div class="wrap">
+        <h2 class="section-title reveal">Selected <em>Work</em></h2>
+        <p class="section-intro reveal">Research, machine learning, and software that real customers and staff use every day.</p>
+      </div>
+
+      <div class="stack wrap">
+        <article class="work work--sage">
+          <div class="work__text">
+            <p class="work__when">Undergraduate thesis, AIM, 2026</p>
+            <h3>Pharmacogenomic Network Analysis</h3>
+            <p>Can language models read free-text pharmacogenomic annotations and label each drug and gene-variant link as beneficial, harmful or neutral? We compared BERT, LLaMA and an OpenAI model against hand-labelled ground truth, built majority-vote and polarity-weighted graphs in PyTorch Geometric, and ran recursive Louvain community detection to see how drugs and variants cluster.</p>
+            <p class="work__stack">PyTorch Geometric, NLP, graph analytics</p>
+            <p class="work__links"><a href="https://github.com/sdventan/genomic-gnn-thesis" target="_blank" rel="noopener">Read The Code</a></p>
+          </div>
+          <div class="work__art" aria-hidden="true">
+            <svg viewBox="0 0 320 240" class="art-graph">
+              <g class="edges">
+                <line x1="62" y1="70" x2="128" y2="48"/><line x1="62" y1="70" x2="98" y2="140"/><line x1="128" y1="48" x2="98" y2="140"/>
+                <line x1="128" y1="48" x2="190" y2="92"/><line x1="190" y1="92" x2="256" y2="58"/><line x1="190" y1="92" x2="236" y2="160"/>
+                <line x1="256" y1="58" x2="236" y2="160"/><line x1="98" y1="140" x2="152" y2="192"/><line x1="152" y1="192" x2="236" y2="160"/>
+                <line x1="236" y1="160" x2="286" y2="198"/><line x1="40" y1="168" x2="98" y2="140"/>
+              </g>
+              <g class="nodes">
+                <circle cx="62" cy="70" r="8" class="n1"/><circle cx="128" cy="48" r="11" class="n1"/><circle cx="98" cy="140" r="10" class="n1"/><circle cx="40" cy="168" r="6" class="n1"/>
+                <circle cx="190" cy="92" r="13" class="n2"/><circle cx="256" cy="58" r="8" class="n2"/><circle cx="236" cy="160" r="11" class="n2"/>
+                <circle cx="152" cy="192" r="7" class="n3"/><circle cx="286" cy="198" r="7" class="n3"/>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="work work--sand">
+          <div class="work__text">
+            <p class="work__when">Team coursework, AIM, 2025</p>
+            <h3>Applied Data Science Cases</h3>
+            <p>Five team cases: telling real faces from AI-generated ones with a CNN (EfficientNetB0), catching fraud in heavily imbalanced data, comparing classifiers and explaining their mistakes, large-scale EDA on the Steam store, and stock forecasting with backtesting. Also an AWS-deployed recommender built on Steam reviews.</p>
+            <p class="work__stack">Deep learning, scikit-learn, AWS</p>
+            <p class="work__links"><a href="https://github.com/sdventan/aim-ds-cases" target="_blank" rel="noopener">Read The Code</a></p>
+          </div>
+          <div class="work__art" aria-hidden="true">
+            <svg viewBox="0 0 320 240" class="art-chart">
+              <path class="grid" d="M40 200H290M40 150H290M40 100H290M40 50H290"/>
+              <polyline class="line line--a" points="40,190 80,150 120,122 160,104 200,92 240,86 290,82"/>
+              <polyline class="line line--b" points="40,196 80,170 120,150 160,128 200,118 240,116 290,120"/>
+              <circle cx="290" cy="82" r="6" class="dot dot--a"/><circle cx="290" cy="120" r="6" class="dot dot--b"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="work work--mist">
+          <div class="work__text">
+            <p class="work__when">VClub Vending, 2026</p>
+            <h3>Vending Inventory &amp; Sales Tracker</h3>
+            <p>The system my vending business runs on. It tracks stock, receipts, sales and every stock movement across three machines and a warehouse, imports the machines' sales files, stores receipt photos, and makes one-click backups. Built so a non-technical operator can't break it.</p>
+            <p class="work__stack">Node.js, Postgres (PGlite), operations</p>
+            <p class="work__links"><span>Private repository. Demo on request.</span></p>
+          </div>
+          <div class="work__art" aria-hidden="true">
+            <svg viewBox="0 0 320 240" class="art-machines">
+              <g transform="translate(36 34)">
+                <rect class="frame" width="72" height="172" rx="8"/>
+                <g class="slots"><rect x="10" y="12" width="52" height="16" rx="3" class="on"/><rect x="10" y="34" width="52" height="16" rx="3" class="on"/><rect x="10" y="56" width="52" height="16" rx="3"/><rect x="10" y="78" width="52" height="16" rx="3" class="on"/><rect x="10" y="100" width="52" height="16" rx="3" class="low"/></g>
+              </g>
+              <g transform="translate(124 34)">
+                <rect class="frame" width="72" height="172" rx="8"/>
+                <g class="slots"><rect x="10" y="12" width="52" height="16" rx="3" class="on"/><rect x="10" y="34" width="52" height="16" rx="3" class="low"/><rect x="10" y="56" width="52" height="16" rx="3" class="on"/><rect x="10" y="78" width="52" height="16" rx="3" class="on"/><rect x="10" y="100" width="52" height="16" rx="3" class="on"/></g>
+              </g>
+              <g transform="translate(212 34)">
+                <rect class="frame" width="72" height="172" rx="8"/>
+                <rect x="14" y="14" width="44" height="80" rx="10" class="case"/>
+                <circle cx="26" cy="28" r="6" class="cam"/>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="work work--blush">
+          <div class="work__text">
+            <p class="work__when">VClub Vending, 2026</p>
+            <h3>Custom Phone-Case Ordering</h3>
+            <p>Customers pick their phone, check stock, upload their own design, pay, and choose pickup or delivery. The server checks every order against the business rules and holds stock so two people can't buy the last case. Staff work from an order queue that follows each case through printing and handoff.</p>
+            <p class="work__stack">JavaScript, Express, AWS</p>
+            <p class="work__links"><span>Private repository. Demo on request.</span></p>
+          </div>
+          <div class="work__art" aria-hidden="true">
+            <svg viewBox="0 0 320 240" class="art-case">
+              <rect x="108" y="20" width="104" height="200" rx="22" class="shell"/>
+              <rect x="116" y="28" width="88" height="184" rx="16" class="print"/>
+              <circle cx="150" cy="120" r="34" class="blob1"/><circle cx="178" cy="160" r="22" class="blob2"/><circle cx="142" cy="178" r="14" class="blob3"/>
+              <rect x="122" y="34" width="38" height="44" rx="12" class="bump"/>
+              <circle cx="134" cy="48" r="7" class="lens"/><circle cx="148" cy="64" r="7" class="lens"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="work work--lilac">
+          <div class="work__text">
+            <p class="work__when">Team project, UH MIS 3371, 2026</p>
+            <h3>Backyard Live Concert Ticketing</h3>
+            <p>A walk-in-only venue moved its door sales online. Customers browse shows and lineups, check what's left, buy in three steps, and get a confirmation number to look the order up later. Every order is checked against the venue's rules on the server.</p>
+            <p class="work__stack">AWS Amplify, API Gateway, Lambda, DynamoDB</p>
+            <p class="work__links">
+              <a href="https://main.d98owfusrr0p3.amplifyapp.com" target="_blank" rel="noopener">Visit The Site</a>
+              <a href="https://github.com/sdventan/backyardlive-ticketing-system" target="_blank" rel="noopener">Read The Code</a>
+            </p>
+          </div>
+          <div class="work__art" aria-hidden="true">
+            <svg viewBox="0 0 320 240" class="art-ticket">
+              <g transform="rotate(-6 160 120)">
+                <path class="stub" d="M44 64h232v34a22 22 0 0 0 0 44v34H44v-34a22 22 0 0 0 0-44z"/>
+                <path class="perf" d="M210 70V170"/>
+                <rect x="68" y="88" width="110" height="12" rx="3" class="t1"/>
+                <rect x="68" y="110" width="74" height="8" rx="3" class="t2"/>
+                <rect x="68" y="126" width="92" height="8" rx="3" class="t2"/>
+                <g class="bars"><rect x="226" y="88" width="4" height="64"/><rect x="234" y="88" width="2" height="64"/><rect x="240" y="88" width="6" height="64"/><rect x="250" y="88" width="2" height="64"/></g>
+              </g>
+            </svg>
+          </div>
+        </article>
+      </div>
+
+      <div class="wrap more reveal" id="moreRepos" hidden>
+        <h3>More On GitHub</h3>
+        <ul class="more__list" id="repoList"></ul>
+      </div>
+      <div class="wrap">
+        <a class="link link--arrow reveal" href="https://github.com/sdventan?tab=repositories" target="_blank" rel="noopener">All Repositories On GitHub</a>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section class="exp" id="experience">
+      <div class="wrap">
+        <h2 class="section-title reveal">Let's Go Back <em>In Time</em></h2>
+        <div class="exp__grid">
+          <div class="exp__year" aria-hidden="true"><span id="year">2026</span></div>
+          <ol class="exp__list">
+            <li class="job reveal" data-year="2026">
+              <p class="job__when">October 2026 to now</p>
+              <h3>Data &amp; Analytics Student Manager</h3>
+              <p class="job__org">University of Houston Softball, Houston</p>
+              <p>I capture pitch, swing and batted-ball data live at games and practice, then load it cleanly into the team's central database for the coaches.</p>
+            </li>
+            <li class="job reveal" data-year="2026">
+              <p class="job__when">January 2026 to now</p>
+              <h3>Full Stack Developer</h3>
+              <p class="job__org">VClub Vending, Houston</p>
+              <p>I built the software behind a three-machine vending business: the inventory and sales tracker it runs on, and the online store for custom phone cases.</p>
+            </li>
+            <li class="job reveal" data-year="2026">
+              <p class="job__when">February to May 2026</p>
+              <h3>Corporate Strategy Development Intern</h3>
+              <p class="job__org">Cebu Pacific Air, Pasay City</p>
+              <p>I researched how low-cost carriers are adopting AI and presented what it means for the airline to department leadership.</p>
+            </li>
+            <li class="job reveal" data-year="2025">
+              <p class="job__when">September to December 2025</p>
+              <h3>Data, AI &amp; Innovation Intern</h3>
+              <p class="job__org">KPMG (R.G. Manabat &amp; Co.), Makati City</p>
+              <p>On a cross-functional team, I helped build an automated vehicle-loan clearance process in Blue Prism, pinned down requirements, documented workflows, and got stalled automation projects moving again.</p>
+            </li>
+            <li class="job reveal" data-year="2024">
+              <p class="job__when">June to August 2024</p>
+              <h3>Partner Development Intern</h3>
+              <p class="job__org">Wadhwani Foundation, Manila</p>
+              <p>I pitched the foundation's learning platform to local schools, passed the 30-school sign-up target, and used statistics on the platform's usage data to guide outreach.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="edu" id="education">
+      <div class="wrap">
+        <h2 class="section-title reveal">Two Schools, <em>Two Countries</em></h2>
+        <div class="edu__grid">
+          <div class="school reveal">
+            <h3>University of Houston</h3>
+            <p class="school__sub">C. T. Bauer College of Business</p>
+            <p>BBA in Management Information Systems</p>
+            <p class="school__meta">GPA 3.58. Graduating May 2027.</p>
+          </div>
+          <div class="school reveal">
+            <h3>Asian Institute of Management</h3>
+            <p class="school__sub">Makati City, Philippines</p>
+            <p>BS in Data Science and Business Administration</p>
+            <p class="school__meta">GPA 3.54, Dean's List for three semesters. Graduating May 2027.</p>
+          </div>
+        </div>
+
+        <dl class="tools reveal">
+          <div><dt>Data</dt><dd>Python, SQL, Tableau, Power BI, Excel, PyTorch, scikit-learn</dd></div>
+          <div><dt>Systems</dt><dd>AWS (Amplify, Lambda, DynamoDB), JavaScript, Node.js, Blue Prism, Git</dd></div>
+          <div><dt>Creative</dt><dd>Premiere Pro, Photoshop</dd></div>
+          <div><dt>Languages</dt><dd>English, Filipino</dd></div>
         </dl>
       </div>
     </section>
 
-    <!-- EXPERIENCE -->
-    <section class="section" id="experience">
+    <!-- Outside work -->
+    <section class="outside" id="outside">
       <div class="wrap">
-        <header class="section__head reveal">
-          <span class="section__num">01</span>
-          <h2>Experience</h2>
-          <p>From audit-firm automation to running a small business end to end.</p>
-        </header>
-
-        <ol class="timeline">
-          <li class="job reveal">
-            <div class="job__when">Oct 2026 — Now</div>
-            <div class="job__body">
-              <h3>Data &amp; Analytics Student Manager</h3>
-              <p class="job__org">University of Houston Softball · Houston, TX</p>
-              <p>Capture pitch, swing and batted-ball data live during games and practice, then load it cleanly into the team's central database for coaching analysis.</p>
-              <ul class="tags"><li>Sports analytics</li><li>Data capture</li><li>Data quality</li></ul>
-            </div>
-          </li>
-
-          <li class="job reveal">
-            <div class="job__when">Jan 2026 — Now</div>
-            <div class="job__body">
-              <h3>Full Stack Developer</h3>
-              <p class="job__org">VClub Vending · Houston, TX</p>
-              <p>Built the software behind a three-machine vending business: an inventory and sales system that tracks stock, receipts and sales across the machines and warehouse, and an online ordering platform where customers design, pay for, and pick up or get delivery of custom phone cases.</p>
-              <ul class="tags"><li>Full-stack</li><li>Inventory systems</li><li>E-commerce</li></ul>
-            </div>
-          </li>
-
-          <li class="job reveal">
-            <div class="job__when">Feb — May 2026</div>
-            <div class="job__body">
-              <h3>Corporate Strategy Development Intern</h3>
-              <p class="job__org">Cebu Pacific Air · Pasay City, PH</p>
-              <p>Researched how low-cost carriers are adopting AI and presented the findings and implications to department leadership.</p>
-              <ul class="tags"><li>Strategy</li><li>AI research</li><li>Aviation</li></ul>
-            </div>
-          </li>
-
-          <li class="job reveal">
-            <div class="job__when">Sep — Dec 2025</div>
-            <div class="job__body">
-              <h3>Data, AI &amp; Innovation Intern</h3>
-              <p class="job__org">KPMG (R.G. Manabat &amp; Co.) · Makati City, PH</p>
-              <p>Worked on a cross-functional team building an automated vehicle-loan clearance process in Blue Prism. Clarified requirements, documented workflows, and helped get stalled automation projects moving again.</p>
-              <ul class="tags"><li>RPA</li><li>Blue Prism</li><li>Process design</li></ul>
-            </div>
-          </li>
-
-          <li class="job reveal">
-            <div class="job__when">Jun — Aug 2024</div>
-            <div class="job__body">
-              <h3>Partner Development Intern</h3>
-              <p class="job__org">Wadhwani Foundation · Manila, PH</p>
-              <p>Pitched the foundation's Learning Management System to local schools and beat the 30-school sign-up target. Analyzed LMS usage data with statistical methods to guide outreach decisions.</p>
-              <ul class="tags"><li>Partnerships</li><li>Statistics</li><li>EdTech</li></ul>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- PROJECTS -->
-    <section class="section section--alt" id="projects">
-      <div class="wrap">
-        <header class="section__head reveal">
-          <span class="section__num">02</span>
-          <h2>Selected projects</h2>
-          <p>Research, machine learning, and production systems with real users.</p>
-        </header>
-
-        <div class="projects">
-          <article class="project project--feature reveal">
-            <div class="project__art" aria-hidden="true">
-              <svg viewBox="0 0 320 200" class="graph">
-                <g class="edges">
-                  <line x1="60" y1="60" x2="120" y2="40"/><line x1="60" y1="60" x2="95" y2="120"/><line x1="120" y1="40" x2="95" y2="120"/>
-                  <line x1="120" y1="40" x2="185" y2="75"/><line x1="185" y1="75" x2="250" y2="45"/><line x1="185" y1="75" x2="230" y2="130"/>
-                  <line x1="250" y1="45" x2="230" y2="130"/><line x1="95" y1="120" x2="150" y2="160"/><line x1="150" y1="160" x2="230" y2="130"/>
-                  <line x1="230" y1="130" x2="280" y2="165"/><line x1="40" y1="140" x2="95" y2="120"/>
-                </g>
-                <g class="nodes">
-                  <circle cx="60" cy="60" r="7" class="c1"/><circle cx="120" cy="40" r="9" class="c1"/><circle cx="95" cy="120" r="8" class="c1"/><circle cx="40" cy="140" r="5" class="c1"/>
-                  <circle cx="185" cy="75" r="10" class="c2"/><circle cx="250" cy="45" r="7" class="c2"/><circle cx="230" cy="130" r="9" class="c2"/>
-                  <circle cx="150" cy="160" r="6" class="c3"/><circle cx="280" cy="165" r="6" class="c3"/>
-                </g>
-              </svg>
-            </div>
-            <div class="project__body">
-              <p class="project__kicker">Undergraduate thesis · AIM · 2026</p>
-              <h3>Pharmacogenomic Network Analysis</h3>
-              <p>Can language models read free-text pharmacogenomic annotations and label each drug–variant link as beneficial, harmful or neutral? We compared BERT, LLaMA and an OpenAI model against hand-labelled ground truth, built naive and polarity-weighted drug–gene graphs in PyTorch Geometric, and used recursive Louvain community detection to see how drugs and variants cluster.</p>
-              <ul class="tags"><li>PyTorch Geometric</li><li>NLP</li><li>Graph analytics</li><li>Louvain</li></ul>
-              <div class="project__links">
-                <a href="https://github.com/sdventan/genomic-gnn-thesis" target="_blank" rel="noopener">View repository ↗</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="project reveal">
-            <p class="project__kicker">Coursework · AIM · 2025</p>
-            <h3>Applied Machine Learning Cases</h3>
-            <p>Five team case studies: CNN real-vs-AI face detection (EfficientNetB0), imbalanced fraud detection with resampling, classifier comparison and error analysis, large-scale EDA on Steam, and stock forecasting with backtesting — plus an AWS-deployed recommender built on Steam reviews.</p>
-            <ul class="tags"><li>Deep learning</li><li>scikit-learn</li><li>AWS</li></ul>
-            <div class="project__links">
-              <a href="https://github.com/sdventan/aim-ml-cases" target="_blank" rel="noopener">View repository ↗</a>
-            </div>
-          </article>
-
-          <article class="project reveal">
-            <p class="project__kicker">Business system · VClub · 2026</p>
-            <h3>Vending Inventory &amp; Sales Tracker</h3>
-            <p>The system my vending business actually runs on: stock, receipts, sales and stock movements across three machines and a warehouse, with receipt-photo uploads, machine sales imports, and one-click backups. Built to be safe for a non-technical operator.</p>
-            <ul class="tags"><li>Node.js</li><li>Postgres (PGlite)</li><li>Operations</li></ul>
-            <div class="project__links"><span class="muted">Private repository — demo on request</span></div>
-          </article>
-
-          <article class="project reveal">
-            <p class="project__kicker">Full-stack · VClub · 2026</p>
-            <h3>Custom Phone-Case Ordering</h3>
-            <p>Customers pick a phone model, check stock, upload their own design, pay, and choose pickup or delivery. Every order is validated server-side against business rules, and employees work from an order queue that tracks each case through fulfillment.</p>
-            <ul class="tags"><li>JavaScript</li><li>Full-stack</li><li>E-commerce</li></ul>
-            <div class="project__links"><span class="muted">Private repository — demo on request</span></div>
-          </article>
-
-          <article class="project reveal">
-            <p class="project__kicker">Team project · UH MIS 3371 · 2026</p>
-            <h3>Backyard Live Concert Ticketing</h3>
-            <p>Replaced a walk-in-only venue's door sales with online ticketing: browse events and lineups, check availability, three-step checkout, and a confirmation number for lookup. Serverless AWS stack with server-side business-rule checks.</p>
-            <ul class="tags"><li>AWS Amplify</li><li>API Gateway</li><li>Lambda</li><li>DynamoDB</li></ul>
-            <div class="project__links">
-              <a href="https://main.d98owfusrr0p3.amplifyapp.com" target="_blank" rel="noopener">Live site ↗</a>
-            </div>
-          </article>
-        </div>
-
-        <div class="repos reveal">
-          <div class="repos__head">
-            <h3>Latest on GitHub</h3>
-            <a href="https://github.com/sdventan?tab=repositories" target="_blank" rel="noopener">All repositories ↗</a>
-          </div>
-          <ul class="repos__list" id="repoList">
-            <li class="repo repo--skeleton"></li><li class="repo repo--skeleton"></li><li class="repo repo--skeleton"></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- EDUCATION -->
-    <section class="section" id="education">
-      <div class="wrap">
-        <header class="section__head reveal">
-          <span class="section__num">03</span>
-          <h2>Education</h2>
-          <p>Two degrees, two countries — business systems and data science.</p>
-        </header>
-
-        <div class="edu">
-          <article class="edu__card reveal">
-            <p class="edu__when">Expected May 2027</p>
-            <h3>University of Houston</h3>
-            <p class="edu__school">C. T. Bauer College of Business · Houston, TX</p>
-            <p class="edu__deg">BBA, Management Information Systems</p>
-            <p class="edu__gpa"><span>GPA</span> 3.58</p>
-          </article>
-          <article class="edu__card reveal">
-            <p class="edu__when">Expected May 2027</p>
-            <h3>Asian Institute of Management</h3>
-            <p class="edu__school">Makati City, Philippines</p>
-            <p class="edu__deg">BS, Data Science &amp; Business Administration</p>
-            <p class="edu__gpa"><span>GPA</span> 3.54 &nbsp;·&nbsp; Dean's List, 3 semesters</p>
-          </article>
-        </div>
-
-        <div class="skills reveal">
-          <div>
-            <h4>Data &amp; analytics</h4>
-            <ul class="tags tags--lg"><li>Python</li><li>SQL</li><li>Tableau</li><li>Power BI</li><li>Excel</li><li>PyTorch</li><li>scikit-learn</li></ul>
-          </div>
-          <div>
-            <h4>Systems &amp; cloud</h4>
-            <ul class="tags tags--lg"><li>AWS (Amplify, Lambda, DynamoDB)</li><li>JavaScript</li><li>Blue Prism RPA</li><li>Git &amp; GitHub</li></ul>
-          </div>
-          <div>
-            <h4>Creative &amp; people</h4>
-            <ul class="tags tags--lg"><li>Premiere Pro</li><li>Photoshop</li><li>Leadership</li><li>English &amp; Filipino</li></ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BEYOND -->
-    <section class="section section--alt" id="beyond">
-      <div class="wrap">
-        <header class="section__head reveal">
-          <span class="section__num">04</span>
-          <h2>Beyond the résumé</h2>
-          <p>What I'm into when I'm not working.</p>
-        </header>
-
-        <ul class="beyond">
-          <li class="interest reveal">
-            <span class="interest__icon" aria-hidden="true">⚾</span>
-            <h3>Baseball</h3>
+        <h2 class="section-title reveal">Outside <em>Work</em></h2>
+        <ul class="outside__grid">
+          <li class="hobby hobby--1 reveal">
+            <h3>Baseball <em>for life</em></h3>
             <p>I've played my whole life, including captaining the Philippine 18U national team. These days I also follow the game through its data.</p>
           </li>
-          <li class="interest reveal">
-            <span class="interest__icon" aria-hidden="true">🎬</span>
-            <h3>Video &amp; photo editing</h3>
+          <li class="hobby hobby--2 reveal">
+            <h3>Editing <em>frame by frame</em></h3>
             <p>I edit videos in Premiere Pro and photos in Photoshop. It's good practice for telling a clear story with the material you have.</p>
           </li>
-          <li class="interest reveal">
-            <span class="interest__icon" aria-hidden="true">🎵</span>
-            <h3>Music &amp; the arts</h3>
+          <li class="hobby hobby--3 reveal">
+            <h3>Music <em>and art</em></h3>
             <p>Music and art are how I unwind and recharge away from a screen full of data.</p>
           </li>
-          <li class="interest reveal">
-            <span class="interest__icon" aria-hidden="true">🤝</span>
-            <h3>Community outreach</h3>
+          <li class="hobby hobby--4 reveal">
+            <h3>Outreach <em>close to home</em></h3>
             <p>I volunteer in my community and like giving my time to causes close to home.</p>
           </li>
         </ul>
       </div>
     </section>
 
-    <!-- CONTACT -->
+    <!-- Contact -->
     <section class="contact" id="contact">
       <div class="wrap">
-        <p class="eyebrow reveal">Let's talk</p>
-        <h2 class="contact__title reveal">Hiring for data, analytics,<br/>or <em>information systems?</em></h2>
-        <div class="contact__lines reveal">
-          <a class="contact__email" href="mailto:sdventan@gmail.com">sdventan@gmail.com</a>
-          <a class="contact__email" href="tel:+17136327858">+1 (713) 632-7858</a>
-        </div>
-        <div class="hero__cta reveal">
-          <a class="btn" href="https://www.linkedin.com/in/sdventan" target="_blank" rel="noopener">LinkedIn ↗</a>
-          <a class="btn" href="https://github.com/sdventan" target="_blank" rel="noopener">GitHub ↗</a>
-        </div>
+        <h2 class="contact__title reveal">Let's Build Something <em>Useful</em></h2>
+        <p class="contact__intro reveal">If you're hiring for data, analytics or information systems, I'd like to hear from you. Email is the fastest way to reach me.</p>
+        <ul class="contact__links reveal">
+          <li><span>Email</span><a href="mailto:sdventan@gmail.com">sdventan@gmail.com</a></li>
+          <li><span>Phone</span><a href="tel:+17136327858">+1 (713) 632-7858</a></li>
+          <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/sdventan" target="_blank" rel="noopener">linkedin.com/in/sdventan</a></li>
+          <li><span>GitHub</span><a href="https://github.com/sdventan" target="_blank" rel="noopener">github.com/sdventan</a></li>
+          <li data-resume hidden><span>Résumé</span><a href="assets/resume.pdf" download>Download PDF</a></li>
+        </ul>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="wrap footer__inner">
-      <span>© <span id="year"></span> Jan Stephen Ventanilla</span>
-      <a href="#top">Back to top ↑</a>
+      <span>© <span id="copyYear">2026</span> Jan Stephen Ventanilla</span>
+      <a href="#top">Back To Top</a>
     </div>
   </footer>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
