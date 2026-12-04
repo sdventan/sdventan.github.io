@@ -50,7 +50,7 @@ setInterval(() => {
   }, 380);
 }, 2800);
 
-/* Hanging badge: a damped pendulum you can drag, nudged by scrolling */
+/* Hanging badge: a damped pendulum you can drag */
 const lanyard = document.getElementById("lanyard");
 const badge = document.getElementById("badge");
 const frontBtn = document.getElementById("badgeFront");
@@ -153,15 +153,8 @@ const yearIO = new IntersectionObserver((entries) => {
 document.querySelectorAll(".job[data-year]").forEach((el) => yearIO.observe(el));
 
 /* Scroll loop */
-let lastY = scrollY;
 let ticking = false;
 addEventListener("scroll", () => {
-  const dy = scrollY - lastY;
-  lastY = scrollY;
-  if (!reduceMotion && scrollY < innerHeight && !dragging) {
-    velocity += clamp(dy * 0.0006, -0.02, 0.02);
-    kick();
-  }
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => { updateNav(); updateStack(); ticking = false; });
