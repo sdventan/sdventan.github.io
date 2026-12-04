@@ -143,11 +143,17 @@ if (!reduceMotion) {
   measureMarquee();
   requestAnimationFrame(marquee);
 }
+// Browsers that can tie animations to scrolling run the hero and timeline
+// motion on the GPU (see .sda in styles.css); the script only does it elsewhere
+const sda = !reduceMotion && !!window.CSS?.supports?.("animation-timeline: scroll()");
+document.documentElement.classList.toggle("sda", sda);
 function updateHero(y) {
   const was = heroVisible;
   heroVisible = y < innerHeight;
+  if (heroVisible !== was) hero.classList.toggle("is-covered", !heroVisible);
   if (heroVisible && !was && !reduceMotion) requestAnimationFrame(marquee);
   if (!heroVisible) return;
+  if (sda) return;
   // As the sheet covers it, the hero sinks back a little
   const p = clamp(y / innerHeight, 0, 1);
   hero.style.opacity = (1 - p * 0.45).toFixed(3);
@@ -312,26 +318,45 @@ function showYear(y) {
 const jobs = [...document.querySelectorAll(".job")];
 const expTrack = $("expList");
 const expProgress = $("expProgress");
-const dotY = (job) => job.offsetTop + 15; // centre of the job's dot, inside the track
 let shownYear = yearBox.textContent.trim();
-function updateExp() {
-  const r = expTrack.getBoundingClientRect();
-  if (r.bottom < -innerHeight || r.top > innerHeight * 2) return;
-  const first = dotY(jobs[0]);
-  const last = dotY(jobs[jobs.length - 1]);
-  expTrack.style.setProperty("--line-top", `${first}px`);
-  expTrack.style.setProperty("--line-h", `${last - first}px`);
-  const tip = clamp(innerHeight * 0.5 - r.top, first, last);
-  expProgress.style.setProperty("--p", ((tip - first) / (last - first)).toFixed(4));
-  let at = jobs[0];
-  jobs.forEach((j) => {
-    const past = dotY(j) <= tip + 0.5;
-    j.classList.toggle("is-past", past);
-    if (past) at = j;
-  });
-  if (at.dataset.year !== shownYear) { shownYear = at.dataset.year; showYear(shownYear); }
-  yearBox.style.setProperty("--ty", `${(tip - yearBox.offsetHeight / 2).toFixed(1)}px`);
+// Everything the scroll handler needs is measured once (and again whenever
+// the page's size changes), so scrolling itself never forces a layout
+let expM = null;
+let lastP = null;
+let lastTy = null;
+function measureExp() {
+  const dots = jobs.map((j) => j.offsetTop + 15); // centre of each job's dot, inside the track
+  const first = dots[0];
+  const last = dots[dots.length - 1];
+  expM = { top: expTrack.getBoundingClientRect().top + scrollY, h: expTrack.offsetHeight, dots, first, last, yearH: yearBox.offsetHeight };
+  // On the grid, so both the track's line and the year beside it can read them
+  const grid = expTrack.parentElement;
+  grid.style.setProperty("--line-top", `${first}px`);
+  grid.style.setProperty("--line-h", `${last - first}px`);
+  grid.style.setProperty("--year-h", `${expM.yearH}px`);
+  lastP = lastTy = null;
+  updateExp();
 }
+function updateExp() {
+  if (!expM) return;
+  const top = expM.top - scrollY;
+  if (top + expM.h < -innerHeight || top > innerHeight * 2) return;
+  const { dots, first, last } = expM;
+  const tip = clamp(innerHeight * 0.5 - top, first, last);
+  const p = ((tip - first) / (last - first)).toFixed(4);
+  if (!sda && p !== lastP) { lastP = p; expProgress.style.transform = `scaleY(${p})`; }
+  let at = 0;
+  jobs.forEach((j, i) => {
+    const past = dots[i] <= tip + 0.5;
+    if (j.classList.contains("is-past") !== past) j.classList.toggle("is-past", past);
+    if (past) at = i;
+  });
+  const year = jobs[at].dataset.year;
+  if (year !== shownYear) { shownYear = year; showYear(shownYear); }
+  const ty = `translateY(${(tip - expM.yearH / 2).toFixed(1)}px)`;
+  if (!sda && ty !== lastTy) { lastTy = ty; yearBox.style.transform = ty; }
+}
+new ResizeObserver(() => measureExp()).observe(document.body);
 
 /* ---------- Education: the time where each school is ---------- */
 const clocks = [...document.querySelectorAll("time[data-tz]")];
@@ -432,11 +457,10 @@ addEventListener("resize", () => {
   if (!reduceMotion) measureMarquee();
   layoutFlow();
   moveLine(navLinks.find((a) => a.classList.contains("is-active")) || null);
-  updateExp();
+  measureExp();
 });
-document.fonts?.ready.then(() => { if (!reduceMotion) measureMarquee(); updateExp(); });
+document.fonts?.ready.then(() => { if (!reduceMotion) measureMarquee(); measureExp(); });
 updateHero(scrollY);
-updateExp();
 
 /* ---------- More public repos on GitHub that aren't featured ---------- */
 (async () => {

@@ -230,7 +230,12 @@ p { text-wrap: pretty; }
   isolation: isolate;
   background: var(--hero-bg);
   transform-origin: 50% 40%;
+  /* Its own GPU layer: shrinking and fading it while scrolling never repaints the page */
+  will-change: transform, opacity;
 }
+/* Once the page has slid over it: skip drawing it and stop its animation */
+.hero.is-covered { visibility: hidden; }
+.hero.is-covered .hero__scroll::after { animation: none; }
 .hero__marquee {
   position: absolute; left: 0; right: 0; top: 44%;
   transform: translateY(-50%);
@@ -256,6 +261,7 @@ p { text-wrap: pretty; }
   width: min(77svh, 840px, 118vw);
   /* The head sits at 42% of the photo's width: centre the head, not the body */
   transform: translateX(-42%);
+  will-change: transform;
 }
 .hero__photo img { width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 
@@ -290,11 +296,13 @@ p { text-wrap: pretty; }
   transform-origin: top;
   animation: scroll-line 2.2s var(--ease-io) infinite;
 }
+/* Transform only (no transform-origin changes), so it runs on the GPU and
+   never makes the page repaint */
 @keyframes scroll-line {
-  0% { transform: scaleY(0); transform-origin: top; }
-  45% { transform: scaleY(1); transform-origin: top; }
-  55% { transform: scaleY(1); transform-origin: bottom; }
-  100% { transform: scaleY(0); transform-origin: bottom; }
+  0% { transform: translateY(0) scaleY(0); }
+  45% { transform: translateY(0) scaleY(1); }
+  55% { transform: translateY(0) scaleY(1); }
+  100% { transform: translateY(54px) scaleY(0); }
 }
 
 /* Entrance: the photo rises, the name fades in behind it */
@@ -303,6 +311,14 @@ p { text-wrap: pretty; }
 .js .hero__intro { animation: rise 900ms var(--ease) 350ms both; }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Scroll-linked motion runs on the GPU, tied straight to the scroll position,
+   where the browser supports it (html.sda, set by script.js). Elsewhere the
+   script moves the same things frame by frame. */
+.sda .hero { animation: hero-sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+.sda .hero__photo { animation: photo-drift linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+@keyframes hero-sink { to { transform: scale(0.95); opacity: 0.55; } }
+@keyframes photo-drift { from { transform: translateX(-42%); } to { transform: translateX(-42%) translateY(10vh); } }
 
 /* ---------- Sections ---------- */
 .section { padding: 128px 0; position: relative; }
@@ -544,7 +560,6 @@ html:not(.js) .deck__next { display: none; }
 .exp__year {
   align-self: start; justify-self: end;
   display: grid; text-align: right;
-  transform: translateY(var(--ty, 0px));
   will-change: transform;
   font: 400 clamp(72px, 8.6vw, 124px)/0.9 var(--outline);
   color: transparent; -webkit-text-stroke: 1.5px var(--stroke);
@@ -553,12 +568,28 @@ html:not(.js) .deck__next { display: none; }
 .exp__year span.is-hidden { opacity: 0; }
 
 .exp__track { position: relative; padding-left: 40px; }
+/* The line fills, and the year rides its tip, from the moment the first dot
+   reaches the middle of the screen until the last one does */
+.sda .exp__grid { timeline-scope: --exp; }
+.sda .exp__track { view-timeline: --exp; }
+.sda .exp__progress, .sda .exp__year {
+  animation-timing-function: linear; animation-fill-mode: both;
+  animation-timeline: --exp;
+  animation-range: cover calc(50vh + var(--line-top, 15px)) cover calc(50vh + var(--line-top, 15px) + var(--line-h, 0px));
+}
+.sda .exp__progress { animation-name: exp-fill; }
+.sda .exp__year { animation-name: exp-ride; }
+@keyframes exp-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes exp-ride {
+  from { transform: translateY(calc(var(--line-top, 15px) - var(--year-h, 0px) / 2)); }
+  to { transform: translateY(calc(var(--line-top, 15px) + var(--line-h, 0px) - var(--year-h, 0px) / 2)); }
+}
 .exp__track::before, .exp__progress {
   content: ""; position: absolute; left: 5px; width: 1.5px;
   top: var(--line-top, 15px); height: var(--line-h, 0px);
 }
 .exp__track::before { background: var(--line); }
-.exp__progress { background: var(--ink); transform-origin: top; transform: scaleY(var(--p, 0)); }
+.exp__progress { background: var(--ink); transform-origin: top; transform: scaleY(0); will-change: transform; }
 .exp__list { list-style: none; margin: 0; padding: 0; }
 .job { position: relative; padding-bottom: 60px; }
 .job::before {
