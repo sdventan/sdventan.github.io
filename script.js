@@ -120,16 +120,35 @@ frontBtn.addEventListener("click", (e) => { if (e.detail === 0) setFlipped(true)
 backBtn.addEventListener("click", () => { setFlipped(false); if (!reduceMotion) { velocity += 0.03; kick(); } });
 frontFace.inert = false;
 
-/* Work cards stack: earlier cards ease back as the next one slides over */
+/* Work cards stack like a deck. Every card gets the same height so none
+   sticks out below the others, and each card shrinks a little more for
+   every card that has slid over it. */
 const cards = [...document.querySelectorAll(".work")];
+const isStacking = () => getComputedStyle(cards[0]).position === "sticky";
+
+const stack = document.querySelector(".stack");
+function equalizeCards() {
+  stack.classList.remove("is-flat");
+  cards.forEach((c) => (c.style.minHeight = ""));
+  if (!isStacking()) return;
+  const tallest = Math.max(...cards.map((c) => c.offsetHeight));
+  const lastTop = parseFloat(getComputedStyle(cards[cards.length - 1]).top) || 0;
+  // If a card can't fit on screen while stacked, its text would be covered: scroll normally instead
+  if (tallest + lastTop > innerHeight - 12) { stack.classList.add("is-flat"); return; }
+  cards.forEach((c) => (c.style.minHeight = `${tallest}px`));
+}
+
 function updateStack() {
-  if (reduceMotion) return;
+  if (reduceMotion || !isStacking()) { cards.forEach((c) => (c.style.transform = "")); return; }
+  const covered = cards.map((card, i) => {
+    if (i === 0) return 0;
+    const stickTop = parseFloat(getComputedStyle(card).top) || 0;
+    return clamp(1 - (card.getBoundingClientRect().top - stickTop) / card.offsetHeight, 0, 1);
+  });
   cards.forEach((card, i) => {
-    const next = cards[i + 1];
-    if (!next || getComputedStyle(next).position !== "sticky") return;
-    const top = parseFloat(getComputedStyle(next).top) || 0;
-    const progress = clamp(1 - (next.getBoundingClientRect().top - top) / card.offsetHeight, 0, 1);
-    card.style.transform = `scale(${1 - progress * 0.06})`;
+    let depth = 0;
+    for (let j = i + 1; j < cards.length; j++) depth += covered[j];
+    card.style.transform = depth ? `scale(${1 - depth * 0.035})` : "";
   });
 }
 
@@ -159,7 +178,9 @@ addEventListener("scroll", () => {
   ticking = true;
   requestAnimationFrame(() => { updateNav(); updateStack(); ticking = false; });
 }, { passive: true });
-addEventListener("resize", updateStack);
+addEventListener("resize", () => { equalizeCards(); updateStack(); });
+equalizeCards();
+document.fonts?.ready.then(() => { equalizeCards(); updateStack(); });
 updateNav();
 updateStack();
 kick();

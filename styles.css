@@ -358,3 +358,5 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 @media (max-width: 600px), (max-height: 760px) {
   .work { position: relative; top: auto !important; transform: none !important; }
 }
+
+.stack.is-flat .work { position: relative; top: auto !important; transform: none !important; }
