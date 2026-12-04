@@ -1,25 +1,65 @@
+const root = document.documentElement;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const $ = (id) => document.getElementById(id);
 
-/* Nav: solid after scrolling, dark over the experience section */
-const nav = document.getElementById("nav");
-const expSection = document.getElementById("experience");
-function updateNav() {
-  nav.classList.toggle("is-scrolled", scrollY > 20);
-  const r = expSection.getBoundingClientRect();
-  nav.classList.toggle("is-dark", r.top <= 68 && r.bottom > 68);
+/* ---------- Theme: light or dark, remembered, grown out of the button ---------- */
+const themeBtn = $("themeBtn");
+const themeColor = $("themeColor");
+function applyTheme(t) {
+  root.dataset.theme = t;
+  themeColor.content = t === "dark" ? "#0c0d11" : "#e5e5e8";
+  themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
 }
+applyTheme(root.dataset.theme || "light");
+themeBtn.addEventListener("click", () => {
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", next); } catch {}
+  if (!document.startViewTransition || reduceMotion) { applyTheme(next); return; }
+  const r = themeBtn.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const t = document.startViewTransition(() => applyTheme(next));
+  t.ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 700, easing: "cubic-bezier(0.77, 0, 0.175, 1)", pseudoElement: "::view-transition-new(root)" }
+    );
+  });
+});
 
-/* Active nav link */
+/* ---------- Phone menu ---------- */
+const menuBtn = $("menuBtn");
+const menu = $("menu");
+function setMenu(open) {
+  menu.hidden = !open;
+  menuBtn.setAttribute("aria-expanded", String(open));
+  menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+}
+menuBtn.addEventListener("click", () => setMenu(menu.hidden));
+menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest("#nav")) setMenu(false); });
+
+/* ---------- Active section: a line slides under its link ---------- */
 const navLinks = [...document.querySelectorAll(".nav__links a")];
+const navLine = $("navLine");
+function moveLine(link) {
+  navLinks.forEach((a) => a.classList.toggle("is-active", a === link));
+  navLine.classList.toggle("is-on", !!link);
+  if (!link) return;
+  navLine.style.setProperty("--x", `${link.offsetLeft + 12}px`);
+  navLine.style.setProperty("--s", ((link.offsetWidth - 24) / 100).toFixed(3));
+}
 const spy = new IntersectionObserver((entries) => {
   entries.forEach((e) => {
-    if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("is-active", a.hash === `#${e.target.id}`));
+    if (!e.isIntersecting) return;
+    moveLine(navLinks.find((a) => a.hash === `#${e.target.id}`) || null);
   });
 }, { rootMargin: "-45% 0px -50% 0px" });
-["work", "experience", "education", "contact"].forEach((id) => spy.observe(document.getElementById(id)));
+["top", "work", "skills", "about", "experience", "education", "outside", "contact"].forEach((id) => spy.observe($(id)));
 
-/* Reveal in short, uneven waves */
+/* ---------- Reveal in short, uneven waves ---------- */
 const waves = [0, 70, 160, 210, 300, 340];
 const io = new IntersectionObserver((entries) => {
   let i = 0;
@@ -32,163 +72,322 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-/* Rotating role */
-const roleEl = document.getElementById("role");
-const roles = ["data analyst", "full-stack developer", "systems builder"];
-let roleIndex = 0;
-setInterval(() => {
-  if (document.hidden) return;
-  roleIndex = (roleIndex + 1) % roles.length;
-  if (reduceMotion) { roleEl.textContent = roles[roleIndex]; return; }
-  roleEl.classList.add("is-out");
-  setTimeout(() => {
-    roleEl.textContent = roles[roleIndex];
-    roleEl.classList.remove("is-out");
-    roleEl.classList.add("is-in");
-    roleEl.offsetHeight; // apply the start position before animating in
-    roleEl.classList.remove("is-in");
-  }, 380);
-}, 2800);
-
-/* Hanging badge: a damped pendulum you can drag */
-const lanyard = document.getElementById("lanyard");
-const badge = document.getElementById("badge");
-const frontBtn = document.getElementById("badgeFront");
-const backFace = document.getElementById("badgeBack");
-const backBtn = document.getElementById("badgeBackBtn");
-const frontFace = badge.querySelector(".badge__front");
-
-let angle = reduceMotion ? 0 : 0.28; // swings in on load
-let velocity = 0;
-let dragging = false;
-let moved = false;
-let startX = 0;
-let lastAngle = 0;
-let running = false;
-
-function pivot() {
-  const r = lanyard.parentElement.getBoundingClientRect();
-  const lift = parseFloat(getComputedStyle(lanyard).getPropertyValue("--lift")) || 0;
-  return { x: r.left + r.width / 2, y: r.top - lift };
+/* ---------- Section titles type themselves out ---------- */
+function setupType(h) {
+  const text = h.textContent.trim();
+  const ghost = document.createElement("span");
+  ghost.className = "type__ghost";
+  ghost.textContent = text;
+  h.replaceChildren(ghost);
+  if (reduceMotion) { h.classList.add("is-done"); return; }
+  const live = document.createElement("span");
+  live.className = "type__live";
+  live.setAttribute("aria-hidden", "true");
+  const typed = document.createElement("span");
+  const caret = document.createElement("span");
+  caret.className = "type__caret";
+  live.append(typed, caret);
+  h.append(live);
+  h._type = { text, typed, caret };
 }
-function render() { lanyard.style.transform = `rotate(${angle}rad)`; }
-function step() {
-  if (!dragging) {
-    velocity += -0.022 * angle - 0.045 * velocity;
-    angle += velocity;
-  }
-  render();
-  if (dragging || Math.abs(angle) > 0.0005 || Math.abs(velocity) > 0.0005) requestAnimationFrame(step);
-  else { angle = 0; velocity = 0; render(); running = false; }
+function runType(h) {
+  const { text, typed, caret } = h._type;
+  const step = clamp(950 / text.length, 30, 75);
+  let i = 0;
+  (function next() {
+    typed.textContent = text.slice(0, ++i);
+    if (i < text.length) {
+      const ch = text[i - 1];
+      setTimeout(next, step * (ch === " " ? 1.8 : 0.6 + Math.random() * 0.8));
+    } else {
+      setTimeout(() => caret.classList.add("is-gone"), 2600);
+    }
+  })();
 }
-function kick() { if (!running && !reduceMotion) { running = true; requestAnimationFrame(step); } }
-
-function setFlipped(flipped) {
-  badge.classList.toggle("is-flipped", flipped);
-  backFace.inert = !flipped;
-  frontFace.inert = flipped;
-  (flipped ? backBtn : frontBtn).focus({ preventScroll: true });
-}
-
-lanyard.addEventListener("pointerdown", (e) => {
-  if (e.button !== 0 || e.target.closest("a, .badge__back-btn")) return;
-  dragging = true; moved = false; startX = e.clientX; lastAngle = angle;
-  lanyard.setPointerCapture(e.pointerId);
-  lanyard.classList.add("is-dragging");
-  kick();
-});
-lanyard.addEventListener("pointermove", (e) => {
-  if (!dragging) return;
-  if (Math.abs(e.clientX - startX) > 5) moved = true;
-  if (!moved || reduceMotion) return;
-  const p = pivot();
-  const target = clamp(Math.atan2(p.x - e.clientX, e.clientY - p.y), -1.1, 1.1);
-  velocity = target - lastAngle;
-  angle = lastAngle = target;
-});
-function endDrag(e) {
-  if (!dragging) return;
-  dragging = false;
-  lanyard.classList.remove("is-dragging");
-  if (!moved && e.type === "pointerup" && !badge.classList.contains("is-flipped")) setFlipped(true);
-  velocity = clamp(velocity, -0.12, 0.12);
-  kick();
-}
-lanyard.addEventListener("pointerup", endDrag);
-lanyard.addEventListener("pointercancel", endDrag);
-frontBtn.addEventListener("click", (e) => { if (e.detail === 0) setFlipped(true); }); // keyboard
-backBtn.addEventListener("click", () => { setFlipped(false); if (!reduceMotion) { velocity += 0.03; kick(); } });
-frontFace.inert = false;
-
-/* Work cards stack like a deck. Every card gets the same height so none
-   sticks out below the others, and each card shrinks a little more for
-   every card that has slid over it. */
-const cards = [...document.querySelectorAll(".work")];
-const isStacking = () => getComputedStyle(cards[0]).position === "sticky";
-
-const stack = document.querySelector(".stack");
-function equalizeCards() {
-  stack.classList.remove("is-flat");
-  cards.forEach((c) => (c.style.minHeight = ""));
-  if (!isStacking()) return;
-  const tallest = Math.max(...cards.map((c) => c.offsetHeight));
-  const lastTop = parseFloat(getComputedStyle(cards[cards.length - 1]).top) || 0;
-  // If a card can't fit on screen while stacked, its text would be covered: scroll normally instead
-  if (tallest + lastTop > innerHeight - 12) { stack.classList.add("is-flat"); return; }
-  cards.forEach((c) => (c.style.minHeight = `${tallest}px`));
-}
-
-function updateStack() {
-  if (reduceMotion || !isStacking()) { cards.forEach((c) => (c.style.transform = "")); return; }
-  const covered = cards.map((card, i) => {
-    if (i === 0) return 0;
-    const stickTop = parseFloat(getComputedStyle(card).top) || 0;
-    return clamp(1 - (card.getBoundingClientRect().top - stickTop) / card.offsetHeight, 0, 1);
+const typeIO = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    typeIO.unobserve(e.target);
+    runType(e.target);
   });
-  cards.forEach((card, i) => {
-    let depth = 0;
-    for (let j = i + 1; j < cards.length; j++) depth += covered[j];
-    card.style.transform = depth ? `scale(${1 - depth * 0.035})` : "";
-  });
+}, { threshold: 0.9, rootMargin: "0px 0px -8% 0px" });
+document.querySelectorAll(".type").forEach((h) => {
+  setupType(h);
+  if (h._type) typeIO.observe(h);
+});
+
+/* ---------- Hero: the name drifts behind the photo, faster as you scroll ---------- */
+const track = $("marquee");
+const heroPhoto = $("heroPhoto");
+const hero = $("top");
+let mx = 0;
+let dir = -1;
+let boost = 0;
+let unit = 0;
+let lastY = scrollY;
+let lastT = 0;
+let heroVisible = true;
+function measureMarquee() { unit = track.children[0].getBoundingClientRect().width; }
+function marquee(t) {
+  const dt = lastT ? Math.min((t - lastT) / 1000, 0.05) : 0;
+  lastT = t;
+  mx += dir * (46 + boost) * dt;
+  if (mx <= -unit) mx += unit;
+  if (mx > 0) mx -= unit;
+  track.style.transform = `translate3d(${mx.toFixed(2)}px, 0, 0)`;
+  boost *= 0.94;
+  if (heroVisible) requestAnimationFrame(marquee);
+  else lastT = 0;
+}
+if (!reduceMotion) {
+  measureMarquee();
+  new IntersectionObserver(([e]) => {
+    const was = heroVisible;
+    heroVisible = e.isIntersecting;
+    if (heroVisible && !was) requestAnimationFrame(marquee);
+  }).observe(hero);
+  requestAnimationFrame(marquee);
 }
 
-/* Experience: the big year follows the entry you're reading, cross-fading
-   from the old year to the new one in the same spot */
+/* ---------- Work gallery: a 3D carousel ---------- */
+const stage = $("flowStage");
+const slides = [...stage.children];
+const projects = [...document.querySelectorAll(".project")];
+const flowNow = $("flowNow");
+const N = slides.length;
+let current = 0;
+function layoutFlow() {
+  const sw = slides[0].offsetWidth;
+  const gap = sw * (innerWidth < 640 ? 0.66 : 0.52);
+  slides.forEach((s, i) => {
+    let d = i - current;
+    if (d > N / 2) d -= N;
+    if (d < -N / 2) d += N;
+    const a = Math.abs(d);
+    const prev = s.dataset.d === undefined ? d : Number(s.dataset.d);
+    s.dataset.d = d;
+    // A slide wrapping from one end to the other jumps instead of flying across
+    const jump = Math.abs(prev - d) > 2;
+    if (jump) s.style.transition = "none";
+    s.style.transform = `translateX(-50%) translateX(${d * gap}px) translateZ(${-a * 160}px) rotateY(${-Math.sign(d) * 34}deg)`;
+    s.style.opacity = a > 2 ? 0 : 1 - a * 0.3;
+    s.style.zIndex = 10 - a;
+    s.classList.toggle("is-active", d === 0);
+    if (jump) { s.offsetWidth; s.style.transition = ""; }
+  });
+  projects.forEach((p, i) => {
+    const on = i === current;
+    p.classList.toggle("is-active", on);
+    p.inert = !on;
+  });
+  flowNow.textContent = current + 1;
+}
+function go(i) { current = (i + N) % N; layoutFlow(); }
+$("flowPrev").addEventListener("click", () => go(current - 1));
+$("flowNext").addEventListener("click", () => go(current + 1));
+$("flow").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
+});
+let downX = null;
+stage.addEventListener("pointerdown", (e) => { downX = e.clientX; });
+stage.addEventListener("pointerup", (e) => {
+  if (downX === null) return;
+  const dx = e.clientX - downX;
+  downX = null;
+  if (Math.abs(dx) > 40) { go(current + (dx < 0 ? 1 : -1)); return; }
+  const slide = e.target.closest(".flow__slide");
+  if (slide && !slide.classList.contains("is-active")) go(slides.indexOf(slide));
+});
+stage.addEventListener("pointercancel", () => { downX = null; });
+layoutFlow();
+
+/* ---------- About: a deck of cards you can toss ---------- */
+const deck = $("deck");
+const deckCards = [...deck.children];
+const slots = [
+  { x: 0, y: 0, r: -3 }, { x: 16, y: 10, r: 5 }, { x: -14, y: 16, r: -9 },
+  { x: 12, y: 24, r: 11 }, { x: -8, y: 30, r: -14 },
+];
+let order = deckCards.map((_, i) => i);
+let tossing = false;
+function placeDeck() {
+  order.forEach((ci, pos) => {
+    const c = deckCards[ci];
+    const s = slots[pos];
+    c.style.setProperty("--x", `${s.x}px`);
+    c.style.setProperty("--y", `${s.y}px`);
+    c.style.setProperty("--r", `${s.r}deg`);
+    c.style.zIndex = deckCards.length - pos;
+    c.classList.toggle("is-top", pos === 0);
+  });
+}
+function toss(side = 1) {
+  if (tossing) return;
+  const top = deckCards[order[0]];
+  if (reduceMotion) { order.push(order.shift()); placeDeck(); return; }
+  tossing = true;
+  top.style.setProperty("--x", `${side * 340}px`);
+  top.style.setProperty("--y", "-30px");
+  top.style.setProperty("--r", `${side * 22}deg`);
+  setTimeout(() => { order.push(order.shift()); placeDeck(); tossing = false; }, 260);
+}
+let drag = null;
+deck.addEventListener("pointerdown", (e) => {
+  const card = e.target.closest(".deck__card");
+  if (!card || card !== deckCards[order[0]] || tossing || e.button !== 0) return;
+  drag = { card, x: e.clientX, y: e.clientY, dx: 0, moved: false };
+  card.setPointerCapture(e.pointerId);
+});
+deck.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  drag.dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(drag.dx, dy) < 5) return;
+  drag.moved = true;
+  drag.card.classList.add("is-dragging");
+  drag.card.style.setProperty("--x", `${drag.dx}px`);
+  drag.card.style.setProperty("--y", `${dy * 0.4}px`);
+  drag.card.style.setProperty("--r", `${-3 + drag.dx / 14}deg`);
+});
+function endDeckDrag() {
+  if (!drag) return;
+  const { card, dx, moved } = drag;
+  drag = null;
+  card.classList.remove("is-dragging");
+  if (!moved) toss(1);
+  else if (Math.abs(dx) > 70) toss(Math.sign(dx));
+  else placeDeck();
+}
+deck.addEventListener("pointerup", endDeckDrag);
+deck.addEventListener("pointercancel", endDeckDrag);
+$("deckNext").addEventListener("click", () => toss(1));
+placeDeck();
+
+/* ---------- Experience: big year cross-fades, a line fills as you read ---------- */
 const yearBox = document.querySelector(".exp__year");
 function showYear(y) {
   const spans = [...yearBox.children];
-  const current = spans.pop();
-  spans.forEach((s) => s.remove()); // drop any year still fading out
-  if (current.textContent === y) { current.classList.remove("is-hidden"); return; }
+  const cur = spans.pop();
+  spans.forEach((s) => s.remove()); // drop a year still fading out
+  if (cur.textContent === y) { cur.classList.remove("is-hidden"); return; }
   const next = document.createElement("span");
   next.className = "is-hidden";
   next.textContent = y;
   yearBox.append(next);
   next.getBoundingClientRect(); // start from transparent
   next.classList.remove("is-hidden");
-  current.classList.add("is-hidden");
-  setTimeout(() => current.remove(), 500);
+  cur.classList.add("is-hidden");
+  setTimeout(() => cur.remove(), 500);
 }
+const jobs = [...document.querySelectorAll(".job")];
 const yearIO = new IntersectionObserver((entries) => {
   entries.forEach((e) => { if (e.isIntersecting) showYear(e.target.dataset.year); });
 }, { rootMargin: "-40% 0px -55% 0px" });
-document.querySelectorAll(".job[data-year]").forEach((el) => yearIO.observe(el));
+jobs.forEach((el) => yearIO.observe(el));
 
-/* Scroll loop */
+const expTrack = $("expList");
+const expProgress = $("expProgress");
+function updateExp() {
+  const r = expTrack.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  const mid = innerHeight * 0.55;
+  const span = r.height - 70;
+  expProgress.style.setProperty("--p", clamp((mid - r.top - 10) / span, 0, 1).toFixed(4));
+  jobs.forEach((j) => j.classList.toggle("is-past", j.getBoundingClientRect().top + 14 < mid));
+}
+
+/* ---------- Education: the time where each school is ---------- */
+const clocks = [...document.querySelectorAll("time[data-tz]")];
+function tick() {
+  const now = new Date();
+  clocks.forEach((c) => {
+    c.textContent = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: c.dataset.tz }).format(now);
+  });
+}
+tick();
+setInterval(tick, 20000);
+
+/* ---------- Contact: copy email, message window ---------- */
+const toastEl = $("toast");
+let toastTimer;
+function toast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add("is-on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("is-on"), 2000);
+}
+$("copyEmail").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText("sdventan@gmail.com"); toast("Email copied"); }
+  catch { location.href = "mailto:sdventan@gmail.com"; }
+});
+
+const msg = $("msg");
+const msgOpen = $("msgOpen");
+const msgMin = $("msgMin");
+const msgForm = $("msgForm");
+function setMinimized(min) {
+  msg.classList.toggle("is-min", min);
+  msgMin.setAttribute("aria-expanded", String(!min));
+  msgMin.setAttribute("aria-label", min ? "Expand" : "Minimize");
+}
+function openMsg() {
+  msg.hidden = false;
+  setMinimized(false);
+  msgOpen.setAttribute("aria-expanded", "true");
+  msgForm.elements.name.focus({ preventScroll: true });
+}
+function closeMsg() {
+  msg.hidden = true;
+  msgOpen.setAttribute("aria-expanded", "false");
+  msgOpen.focus({ preventScroll: true });
+}
+msgOpen.addEventListener("click", openMsg);
+$("msgClose").addEventListener("click", closeMsg);
+msgMin.addEventListener("click", () => setMinimized(!msg.classList.contains("is-min")));
+msg.querySelector(".msg__title").addEventListener("click", () => setMinimized(false));
+msgForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = new FormData(msgForm);
+  const name = String(f.get("name")).trim();
+  const subject = `Hello from ${name}`;
+  const body = `${String(f.get("message")).trim()}\n\n${name}\n${String(f.get("email")).trim()}`;
+  location.href = `mailto:sdventan@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!menu.hidden) { setMenu(false); menuBtn.focus(); }
+  else if (!msg.hidden && msg.contains(document.activeElement)) closeMsg();
+});
+
+/* ---------- Scroll loop ---------- */
 let ticking = false;
+function onScroll() {
+  const y = scrollY;
+  if (!reduceMotion) {
+    const dy = y - lastY;
+    if (dy) { dir = dy > 0 ? -1 : 1; boost = Math.min(boost + Math.abs(dy) * 5, 1100); }
+    if (y < innerHeight) heroPhoto.style.transform = `translateX(-50%) translateY(${(y * 0.14).toFixed(1)}px)`;
+  }
+  lastY = y;
+  updateExp();
+  ticking = false;
+}
 addEventListener("scroll", () => {
   if (ticking) return;
   ticking = true;
-  requestAnimationFrame(() => { updateNav(); updateStack(); ticking = false; });
+  requestAnimationFrame(onScroll);
 }, { passive: true });
-addEventListener("resize", () => { equalizeCards(); updateStack(); });
-equalizeCards();
-document.fonts?.ready.then(() => { equalizeCards(); updateStack(); });
-updateNav();
-updateStack();
-kick();
+addEventListener("resize", () => {
+  if (!reduceMotion) measureMarquee();
+  layoutFlow();
+  moveLine(navLinks.find((a) => a.classList.contains("is-active")) || null);
+  updateExp();
+});
+document.fonts?.ready.then(() => { if (!reduceMotion) measureMarquee(); });
+updateExp();
 
-/* More public repos on GitHub that aren't already featured */
+/* ---------- More public repos on GitHub that aren't featured ---------- */
 (async () => {
   const featured = new Set(["sdventan.github.io", "genomic-gnn-thesis", "aim-ds-cases", "backyardlive-ticketing-system"]);
   try {
@@ -196,7 +395,7 @@ kick();
     if (!res.ok) return;
     const repos = (await res.json()).filter((r) => !r.fork && !featured.has(r.name)).slice(0, 4);
     if (!repos.length) return;
-    const list = document.getElementById("repoList");
+    const list = $("repoList");
     repos.forEach((r) => {
       const li = document.createElement("li");
       const a = document.createElement("a");
@@ -206,8 +405,8 @@ kick();
       const lang = document.createElement("span"); lang.className = "more__lang"; lang.textContent = r.language || "";
       a.append(name, desc, lang); li.append(a); list.append(li);
     });
-    document.getElementById("moreRepos").hidden = false;
+    $("moreRepos").hidden = false;
   } catch {}
 })();
 
-document.getElementById("copyYear").textContent = new Date().getFullYear();
+$("copyYear").textContent = new Date().getFullYear();
