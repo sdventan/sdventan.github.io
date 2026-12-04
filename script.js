@@ -57,7 +57,7 @@ const spy = new IntersectionObserver((entries) => {
     moveLine(navLinks.find((a) => a.hash === `#${e.target.id}`) || null);
   });
 }, { rootMargin: "-45% 0px -50% 0px" });
-["top", "work", "skills", "about", "experience", "education", "outside", "contact"].forEach((id) => spy.observe($(id)));
+["home", "work", "skills", "about", "experience", "education", "outside", "contact"].forEach((id) => spy.observe($(id)));
 
 /* ---------- Reveal in short, uneven waves ---------- */
 const waves = [0, 70, 160, 210, 300, 340];
@@ -119,7 +119,7 @@ document.querySelectorAll(".type").forEach((h) => {
 /* ---------- Hero: the name drifts behind the photo, faster as you scroll ---------- */
 const track = $("marquee");
 const heroPhoto = $("heroPhoto");
-const hero = $("top");
+const hero = $("home");
 let mx = 0;
 let dir = -1;
 let boost = 0;
