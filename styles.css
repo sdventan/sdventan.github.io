@@ -22,6 +22,7 @@
   --line: rgba(12, 13, 16, 0.09);
   --stroke: rgba(12, 13, 16, 0.5);
   --accent: #b01f2b;
+  --glow: 176, 31, 43;
   --hero-bg: #dcdce0;
   --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='rgba(12,13,16,0.09)' stroke-width='1.2' vector-effect='non-scaling-stroke'%3E%3Cpath d='M-40 210C240 120 420 330 720 250S1180 90 1480 200'/%3E%3Cpath d='M-40 520C300 430 520 650 820 560S1220 420 1480 520'/%3E%3Cpath d='M-40 800C260 720 560 880 880 800S1260 700 1480 780'/%3E%3C/g%3E%3C/svg%3E");
   --sheet-shadow: 0 -28px 60px -28px rgba(15, 16, 20, 0.45);
@@ -42,6 +43,7 @@
   --line: rgba(236, 238, 242, 0.07);
   --stroke: rgba(236, 238, 242, 0.42);
   --accent: #ec5f68;
+  --glow: 236, 95, 104;
   --hero-bg: #07080b;
   --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='rgba(236,238,242,0.06)' stroke-width='1.2' vector-effect='non-scaling-stroke'%3E%3Cpath d='M-40 210C240 120 420 330 720 250S1180 90 1480 200'/%3E%3Cpath d='M-40 520C300 430 520 650 820 560S1220 420 1480 520'/%3E%3Cpath d='M-40 800C260 720 560 880 880 800S1260 700 1480 780'/%3E%3C/g%3E%3C/svg%3E");
   --sheet-shadow: 0 -28px 60px -20px rgba(0, 0, 0, 0.9);
@@ -372,7 +374,7 @@ p { text-wrap: pretty; }
   background: var(--surface);
   box-shadow: var(--shadow-lg);
   transform: translateX(-50%);
-  transition: transform 800ms var(--ease), opacity 600ms var(--ease);
+  transition: transform 800ms var(--ease), opacity 600ms var(--ease), box-shadow 600ms var(--ease);
   cursor: pointer;
 }
 .flow__slide.is-active { cursor: default; }
@@ -383,11 +385,18 @@ p { text-wrap: pretty; }
   background: var(--bg); opacity: var(--dim, 0); transition: opacity 600ms var(--ease);
 }
 /* The project in front gets a crisp outline so it reads as the current one */
+/* The project in front glows in the accent red (the tie, the "open to roles" dot) */
 .flow__slide::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  z-index: 2; box-shadow: inset 0 0 0 2px var(--ink); opacity: 0; transition: opacity 500ms var(--ease);
+  z-index: 2; box-shadow: inset 0 0 0 1.5px rgba(var(--glow), 0.9); opacity: 0; transition: opacity 500ms var(--ease);
 }
 .flow__slide.is-active::after { opacity: 1; }
+.flow__slide.is-active {
+  box-shadow:
+    0 0 28px 2px rgba(var(--glow), 0.45),
+    0 0 90px 12px rgba(var(--glow), 0.22),
+    var(--shadow-lg);
+}
 .flow__slide img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
 /* Without JavaScript the covers sit in a row you can scroll sideways */
