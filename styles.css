@@ -193,6 +193,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .work__when { color: var(--muted); font-size: 15px; }
 .work h3 { font: 400 clamp(34px, 3.6vw, 50px)/1.02 var(--serif); margin: 10px 0 18px; }
 .work__text > p:not(.work__when):not(.work__stack):not(.work__links) { color: var(--ink-2); }
+.work__text > p:not(.work__when):not(.work__stack):not(.work__links) + p:not(.work__stack):not(.work__links) { margin-top: 12px; }
 .work__stack { margin-top: 18px; font-size: 15px; color: var(--ink); font-weight: 500; }
 .work__links { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px 28px; font-weight: 500; }
 .work__links a { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; text-decoration-color: rgba(27,26,23,0.3); }
@@ -247,7 +248,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .school__sub { color: var(--muted); margin: 6px 0 18px; }
 .school p:not(.school__sub):not(.school__meta) { font-weight: 500; }
 .school__meta { color: var(--ink-2); margin-top: 4px; }
-.tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 88px; padding: 36px 40px; background: var(--paper-2); border-radius: 22px; }
+.tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; margin-top: 88px; padding: 36px 40px; background: var(--paper-2); border-radius: 22px; }
 .tools dt { font: italic 400 24px var(--serif); color: var(--accent); }
 .tools dd { margin-top: 8px; color: var(--ink-2); font-size: 15px; }
 
@@ -345,4 +346,9 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .badge__face { width: 200px; padding: 20px 14px 14px; }
   .badge__name { font-size: 20px; }
   .badge__role { font-size: 12px; }
+}
+
+/* Cards taller than the screen can't stack without hiding text */
+@media (max-width: 600px), (max-height: 760px) {
+  .work { position: relative; top: auto !important; transform: none !important; }
 }

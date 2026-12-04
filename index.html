@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231b1a17'/><text x='50%' y='56%' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-style='italic' font-size='36' fill='%23f3f0ea'>sv</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -104,8 +104,9 @@
           <div class="work__text">
             <p class="work__when">Undergraduate thesis, AIM, 2026</p>
             <h3>Pharmacogenomic Network Analysis</h3>
-            <p>Can language models read free-text pharmacogenomic annotations and label each drug and gene-variant link as beneficial, harmful or neutral? We compared BERT, LLaMA and an OpenAI model against hand-labelled ground truth, built majority-vote and polarity-weighted graphs in PyTorch Geometric, and ran recursive Louvain community detection to see how drugs and variants cluster.</p>
-            <p class="work__stack">PyTorch Geometric, NLP, graph analytics</p>
+            <p>Can language models read free-text pharmacogenomic annotations and say whether each drug and gene-variant link is beneficial, harmful or neutral? We cleaned and combined 22,000+ ClinPGx records covering 651 drugs and 2,955 gene variants, hand-labelled 200 of them as ground truth, and benchmarked BERT, LLaMA and GPT-4o-mini against it (the best reached 64% accuracy).</p>
+            <p>From those labels we built drug and gene graphs with 3,606 nodes and over 100,000 edges, then used Louvain clustering to see which drugs and variants group together.</p>
+            <p class="work__stack">PyTorch Geometric, NetworkX, NLP, Louvain clustering</p>
             <p class="work__links"><a href="https://github.com/sdventan/genomic-gnn-thesis" target="_blank" rel="noopener">Read The Code</a></p>
           </div>
           <div class="work__art" aria-hidden="true">
@@ -128,9 +129,10 @@
         <article class="work work--sand">
           <div class="work__text">
             <p class="work__when">Team coursework, AIM, 2025</p>
-            <h3>Applied Data Science Cases</h3>
-            <p>Five team cases: telling real faces from AI-generated ones with a CNN (EfficientNetB0), catching fraud in heavily imbalanced data, comparing classifiers and explaining their mistakes, large-scale EDA on the Steam store, and stock forecasting with backtesting. Also an AWS-deployed recommender built on Steam reviews.</p>
-            <p class="work__stack">Deep learning, scikit-learn, AWS</p>
+            <h3>Applied Machine Learning Projects</h3>
+            <p>We built a balanced set of 20,000 real (NVIDIA FFHQ) and StyleGAN2-generated faces, including our own scraper, and trained a CNN that told them apart with 87% validation accuracy, beating a pretrained EfficientNetB0.</p>
+            <p>In a clinical AI audit, we traced a newborn risk model's mistakes to flawed preprocessing, feature selection and accuracy-only evaluation, then rebuilt it as a Random Forest explained with SHAP values. Other labs covered fraud detection on imbalanced data, rule mining on Steam games, ARIMA stock forecasting and an AWS-deployed recommender.</p>
+            <p class="work__stack">TensorFlow/Keras, scikit-learn, SHAP, AWS</p>
             <p class="work__links"><a href="https://github.com/sdventan/aim-ds-cases" target="_blank" rel="noopener">Read The Code</a></p>
           </div>
           <div class="work__art" aria-hidden="true">
@@ -146,9 +148,9 @@
         <article class="work work--mist">
           <div class="work__text">
             <p class="work__when">VClub Vending, 2026</p>
-            <h3>Vending Inventory &amp; Sales Tracker</h3>
-            <p>The system my vending business runs on. It tracks stock, receipts, sales and every stock movement across three machines and a warehouse, imports the machines' sales files, stores receipt photos, and makes one-click backups. Built so a non-technical operator can't break it.</p>
-            <p class="work__stack">Node.js, Postgres (PGlite), operations</p>
+            <h3>Vending Inventory &amp; Sales App</h3>
+            <p>The app my vending business runs on. It tracks stock across three machines and a warehouse with an append-only ledger, so every change is recorded and nothing is overwritten. Supplier receipts are read with the Claude API instead of typed in by hand.</p>
+            <p class="work__stack">Next.js, TypeScript, PostgreSQL, Claude API</p>
             <p class="work__links"><span>Private repository. Demo on request.</span></p>
           </div>
           <div class="work__art" aria-hidden="true">
@@ -172,10 +174,10 @@
 
         <article class="work work--blush">
           <div class="work__text">
-            <p class="work__when">VClub Vending, 2026</p>
+            <p class="work__when">VClub Vending, 2026, in progress</p>
             <h3>Custom Phone-Case Ordering</h3>
-            <p>Customers pick their phone, check stock, upload their own design, pay, and choose pickup or delivery. The server checks every order against the business rules and holds stock so two people can't buy the last case. Staff work from an order queue that follows each case through printing and handoff.</p>
-            <p class="work__stack">JavaScript, Express, AWS</p>
+            <p>Customers pick their phone, upload their own design, pay, and choose pickup or delivery. Stock is held during checkout so two people can't buy the last case, payment webhooks confirm each order, and staff work from a queue that follows each case through printing and handoff. I designed it from requirements and state diagrams before writing code.</p>
+            <p class="work__stack">Node.js, Express, PostgreSQL, AWS</p>
             <p class="work__links"><span>Private repository. Demo on request.</span></p>
           </div>
           <div class="work__art" aria-hidden="true">
@@ -235,19 +237,19 @@
               <p class="job__when">October 2026 to now</p>
               <h3>Data &amp; Analytics Student Manager</h3>
               <p class="job__org">University of Houston Softball, Houston</p>
-              <p>I capture pitch, swing and batted-ball data live at games and practice, then load it cleanly into the team's central database for the coaches.</p>
+              <p>I record pitch, swing and batted-ball data live at games and scrimmages using SmartPark, then clean, check and upload it to the team's central database for coaching and player development.</p>
             </li>
             <li class="job reveal" data-year="2026">
-              <p class="job__when">January 2026 to now</p>
+              <p class="job__when">August 2026 to now</p>
               <h3>Full Stack Developer</h3>
               <p class="job__org">VClub Vending, Houston</p>
-              <p>I built the software behind a three-machine vending business: the inventory and sales tracker it runs on, and the online store for custom phone cases.</p>
+              <p>I build the software behind a three-machine vending business: the inventory and sales app it runs on, and an online ordering site for custom phone cases.</p>
             </li>
             <li class="job reveal" data-year="2026">
               <p class="job__when">February to May 2026</p>
               <h3>Corporate Strategy Development Intern</h3>
               <p class="job__org">Cebu Pacific Air, Pasay City</p>
-              <p>I researched how low-cost carriers are adopting AI and presented what it means for the airline to department leadership.</p>
+              <p>I researched AI adoption across low-cost carriers and the Indonesian travel market, and presented a digital transformation deck to leadership.</p>
             </li>
             <li class="job reveal" data-year="2025">
               <p class="job__when">September to December 2025</p>
@@ -259,7 +261,7 @@
               <p class="job__when">June to August 2024</p>
               <h3>Partner Development Intern</h3>
               <p class="job__org">Wadhwani Foundation, Manila</p>
-              <p>I pitched the foundation's learning platform to local schools, passed the 30-school sign-up target, and used statistics on the platform's usage data to guide outreach.</p>
+              <p>I pitched the foundation's learning platform to local schools and passed the 30-school sign-up target. Analyzing the platform's data with statistical methods helped bring survey response time under 30 minutes.</p>
             </li>
           </ol>
         </div>
@@ -286,9 +288,10 @@
         </div>
 
         <dl class="tools reveal">
-          <div><dt>Data</dt><dd>Python, SQL, Tableau, Power BI, Excel, PyTorch, scikit-learn</dd></div>
-          <div><dt>Systems</dt><dd>AWS (Amplify, Lambda, DynamoDB), JavaScript, Node.js, Blue Prism, Git</dd></div>
-          <div><dt>Creative</dt><dd>Premiere Pro, Photoshop</dd></div>
+          <div><dt>Programming</dt><dd>Python, R, SQL, JavaScript, TypeScript, Node.js, Express, Next.js, PostgreSQL</dd></div>
+          <div><dt>Machine Learning</dt><dd>TensorFlow/Keras, PyTorch, PyTorch Geometric, NetworkX, scikit-learn, SHAP</dd></div>
+          <div><dt>Tools</dt><dd>AWS, Tableau, Power BI, Excel, Blue Prism</dd></div>
+          <div><dt>Creative</dt><dd>Premiere Pro, After Effects, Photoshop</dd></div>
           <div><dt>Languages</dt><dd>English, Filipino</dd></div>
         </dl>
       </div>
@@ -323,7 +326,7 @@
     <section class="contact" id="contact">
       <div class="wrap">
         <h2 class="contact__title reveal">Let's Build Something <em>Useful</em></h2>
-        <p class="contact__intro reveal">If you're hiring for data, analytics or information systems, I'd like to hear from you. Email is the fastest way to reach me.</p>
+        <p class="contact__intro reveal">I'm looking for roles in data science, AI, analytics and full-stack development, including research positions. Email is the fastest way to reach me.</p>
         <ul class="contact__links reveal">
           <li><span>Email</span><a href="mailto:sdventan@gmail.com">sdventan@gmail.com</a></li>
           <li><span>Phone</span><a href="tel:+17136327858">+1 (713) 632-7858</a></li>
@@ -342,6 +345,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>

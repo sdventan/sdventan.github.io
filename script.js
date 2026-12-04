@@ -125,7 +125,7 @@ function updateStack() {
   if (reduceMotion) return;
   cards.forEach((card, i) => {
     const next = cards[i + 1];
-    if (!next) return;
+    if (!next || getComputedStyle(next).position !== "sticky") return;
     const top = parseFloat(getComputedStyle(next).top) || 0;
     const progress = clamp(1 - (next.getBoundingClientRect().top - top) / card.offsetHeight, 0, 1);
     card.style.transform = `scale(${1 - progress * 0.06})`;
