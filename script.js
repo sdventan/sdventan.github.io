@@ -141,12 +141,19 @@ function marquee(t) {
 }
 if (!reduceMotion) {
   measureMarquee();
-  new IntersectionObserver(([e]) => {
-    const was = heroVisible;
-    heroVisible = e.isIntersecting;
-    if (heroVisible && !was) requestAnimationFrame(marquee);
-  }).observe(hero);
   requestAnimationFrame(marquee);
+}
+function updateHero(y) {
+  const was = heroVisible;
+  heroVisible = y < innerHeight;
+  if (heroVisible && !was && !reduceMotion) requestAnimationFrame(marquee);
+  if (!heroVisible) return;
+  // As the sheet covers it, the hero sinks back a little
+  const p = clamp(y / innerHeight, 0, 1);
+  hero.style.opacity = (1 - p * 0.45).toFixed(3);
+  if (reduceMotion) return;
+  hero.style.transform = p ? `scale(${(1 - p * 0.05).toFixed(4)})` : "";
+  heroPhoto.style.transform = `translateX(-50%) translateY(${(y * 0.1).toFixed(1)}px)`;
 }
 
 /* ---------- Work gallery: a 3D carousel ---------- */
@@ -201,6 +208,26 @@ stage.addEventListener("pointerup", (e) => {
 });
 stage.addEventListener("pointercancel", () => { downX = null; });
 layoutFlow();
+
+/* ---------- Skills: a card lights up its tools ---------- */
+const toolsList = $("tools");
+const skillCards = [...document.querySelectorAll(".skill[data-group]")];
+let pinned = null;
+function lightGroup(g) {
+  if (g) toolsList.dataset.active = g;
+  else delete toolsList.dataset.active;
+  skillCards.forEach((c) => c.classList.toggle("is-lit", c.dataset.group === g));
+}
+if (matchMedia("(hover: hover)").matches) {
+  [...skillCards, ...toolsList.children].forEach((el) => {
+    el.addEventListener("pointerenter", () => lightGroup(el.dataset.group));
+    el.addEventListener("pointerleave", () => lightGroup(pinned));
+  });
+}
+skillCards.forEach((c) => c.addEventListener("click", () => {
+  pinned = pinned === c.dataset.group ? null : c.dataset.group;
+  lightGroup(pinned);
+}));
 
 /* ---------- About: a deck of cards you can toss ---------- */
 const deck = $("deck");
@@ -281,20 +308,27 @@ function showYear(y) {
   setTimeout(() => cur.remove(), 500);
 }
 const jobs = [...document.querySelectorAll(".job")];
-const yearIO = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) showYear(e.target.dataset.year); });
-}, { rootMargin: "-40% 0px -55% 0px" });
-jobs.forEach((el) => yearIO.observe(el));
-
 const expTrack = $("expList");
 const expProgress = $("expProgress");
+const dotY = (job) => job.offsetTop + 15; // centre of the job's dot, inside the track
+let shownYear = yearBox.textContent.trim();
 function updateExp() {
   const r = expTrack.getBoundingClientRect();
-  if (r.bottom < 0 || r.top > innerHeight) return;
-  const mid = innerHeight * 0.55;
-  const span = r.height - 70;
-  expProgress.style.setProperty("--p", clamp((mid - r.top - 10) / span, 0, 1).toFixed(4));
-  jobs.forEach((j) => j.classList.toggle("is-past", j.getBoundingClientRect().top + 14 < mid));
+  if (r.bottom < -innerHeight || r.top > innerHeight * 2) return;
+  const first = dotY(jobs[0]);
+  const last = dotY(jobs[jobs.length - 1]);
+  expTrack.style.setProperty("--line-top", `${first}px`);
+  expTrack.style.setProperty("--line-h", `${last - first}px`);
+  const tip = clamp(innerHeight * 0.5 - r.top, first, last);
+  expProgress.style.setProperty("--p", ((tip - first) / (last - first)).toFixed(4));
+  let at = jobs[0];
+  jobs.forEach((j) => {
+    const past = dotY(j) <= tip + 0.5;
+    j.classList.toggle("is-past", past);
+    if (past) at = j;
+  });
+  if (at.dataset.year !== shownYear) { shownYear = at.dataset.year; showYear(shownYear); }
+  yearBox.style.setProperty("--ty", `${(tip - yearBox.offsetHeight / 2).toFixed(1)}px`);
 }
 
 /* ---------- Education: the time where each school is ---------- */
@@ -367,8 +401,8 @@ function onScroll() {
   if (!reduceMotion) {
     const dy = y - lastY;
     if (dy) { dir = dy > 0 ? -1 : 1; boost = Math.min(boost + Math.abs(dy) * 5, 1100); }
-    if (y < innerHeight) heroPhoto.style.transform = `translateX(-50%) translateY(${(y * 0.14).toFixed(1)}px)`;
   }
+  updateHero(y);
   lastY = y;
   updateExp();
   ticking = false;
@@ -384,7 +418,8 @@ addEventListener("resize", () => {
   moveLine(navLinks.find((a) => a.classList.contains("is-active")) || null);
   updateExp();
 });
-document.fonts?.ready.then(() => { if (!reduceMotion) measureMarquee(); });
+document.fonts?.ready.then(() => { if (!reduceMotion) measureMarquee(); updateExp(); });
+updateHero(scrollY);
 updateExp();
 
 /* ---------- More public repos on GitHub that aren't featured ---------- */
