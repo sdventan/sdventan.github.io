@@ -58,7 +58,7 @@ const backFace = document.getElementById("badgeBack");
 const backBtn = document.getElementById("badgeBackBtn");
 const frontFace = badge.querySelector(".badge__front");
 
-let angle = reduceMotion ? 0 : 0.42; // swings in on load
+let angle = reduceMotion ? 0 : 0.28; // swings in on load
 let velocity = 0;
 let dragging = false;
 let moved = false;
@@ -68,7 +68,8 @@ let running = false;
 
 function pivot() {
   const r = lanyard.parentElement.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top };
+  const lift = parseFloat(getComputedStyle(lanyard).getPropertyValue("--lift")) || 0;
+  return { x: r.left + r.width / 2, y: r.top - lift };
 }
 function render() { lanyard.style.transform = `rotate(${angle}rad)`; }
 function step() {
