@@ -177,7 +177,7 @@ function layoutFlow() {
     const jump = Math.abs(prev - d) > 2;
     if (jump) s.style.transition = "none";
     s.style.transform = `translateX(-50%) translateX(${d * gap}px) translateZ(${-a * 160}px) rotateY(${-Math.sign(d) * 34}deg)`;
-    s.style.opacity = a > 2 ? 0 : 1 - a * 0.3;
+    s.style.opacity = a > 2 ? 0 : [1, 0.42, 0.16][a];
     s.style.zIndex = 10 - a;
     s.classList.toggle("is-active", d === 0);
     if (jump) { s.offsetWidth; s.style.transition = ""; }
