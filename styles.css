@@ -23,7 +23,7 @@
   --stroke: rgba(12, 13, 16, 0.5);
   --accent: #b01f2b;
   --halo: rgba(255, 255, 255, 0.85);
-  --rim: 255, 255, 255; --rim-a: 0.45; --rim-b: 0.4;
+  --rim: 255, 255, 255; --rim-a: 0.3; --rim-b: 0.5;
   --glow: 176, 31, 43;
   --hero-bg: #dcdce0;
   --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='rgba(12,13,16,0.09)' stroke-width='1.2' vector-effect='non-scaling-stroke'%3E%3Cpath d='M-40 210C240 120 420 330 720 250S1180 90 1480 200'/%3E%3Cpath d='M-40 520C300 430 520 650 820 560S1220 420 1480 520'/%3E%3Cpath d='M-40 800C260 720 560 880 880 800S1260 700 1480 780'/%3E%3C/g%3E%3C/svg%3E");
@@ -46,7 +46,7 @@
   --stroke: rgba(236, 238, 242, 0.42);
   --accent: #ec5f68;
   --halo: rgba(214, 220, 236, 0.11);
-  --rim: 222, 228, 242; --rim-a: 0.14; --rim-b: 0.14;
+  --rim: 222, 228, 242; --rim-a: 0.08; --rim-b: 0.17;
   --glow: 236, 95, 104;
   --hero-bg: #07080b;
   --lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='rgba(236,238,242,0.06)' stroke-width='1.2' vector-effect='non-scaling-stroke'%3E%3Cpath d='M-40 210C240 120 420 330 720 250S1180 90 1480 200'/%3E%3Cpath d='M-40 520C300 430 520 650 820 560S1220 420 1480 520'/%3E%3Cpath d='M-40 800C260 720 560 880 880 800S1260 700 1480 780'/%3E%3C/g%3E%3C/svg%3E");
@@ -273,8 +273,8 @@ p { text-wrap: pretty; }
   width: 100%; height: auto; user-select: none; -webkit-user-drag: none;
   /* Rim light: a thin soft light hugging the outline, so the last light
      pixels left from the studio backdrop read as backlight, not a cut line */
-  filter: drop-shadow(0 0 1.5px rgba(var(--rim), var(--rim-a)))
-          drop-shadow(0 0 12px rgba(var(--rim), var(--rim-b)));
+  filter: drop-shadow(0 0 1.2px rgba(var(--rim), var(--rim-a)))
+          drop-shadow(0 0 14px rgba(var(--rim), var(--rim-b)));
 }
 /* A soft light behind the head and shoulders, so the cut-out's outline
    melts into the backdrop instead of sitting on it */
