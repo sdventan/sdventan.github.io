@@ -524,7 +524,7 @@ updateHero(scrollY);
 
 /* ---------- More public repos on GitHub that aren't featured ---------- */
 (async () => {
-  const featured = new Set(["sdventan.github.io", "genomic-gnn-thesis", "aim-ds-cases", "backyardlive-ticketing-system"]);
+  const featured = new Set(["sdventan.github.io", "genomic-gnn-thesis", "aim-ds-cases", "backyardlive-ticketing-system", "vclub-inventory-system", "phone-case-lab"]);
   try {
     const res = await fetch("https://api.github.com/users/sdventan/repos?sort=pushed&per_page=30");
     if (!res.ok) return;
