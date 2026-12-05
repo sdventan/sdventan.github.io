@@ -631,7 +631,8 @@ html:not(.js) .deck__next { display: none; }
 .job h3 { margin: 0; font-size: 23px; line-height: 1.25; font-weight: 600; }
 .job__org { margin: 6px 0 2px; color: var(--ink-2); font-weight: 500; }
 .job__when { margin: 0 0 14px; font: 500 13px/1.6 var(--mono); color: var(--muted); }
-.job p:last-child { margin: 0; max-width: 62ch; color: var(--muted); }
+.job__text { margin: 0; max-width: 64ch; color: var(--muted); text-wrap: pretty; }
+.job .job__stack { margin: 14px 0 0; max-width: 64ch; font: 500 13px/1.6 var(--mono); color: var(--ink-2); }
 
 /* ---------- Education ---------- */
 /* Two equal cards, linked by how far apart the two campuses' clocks are */
