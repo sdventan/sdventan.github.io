@@ -645,8 +645,6 @@ html:not(.js) .deck__next { display: none; }
 .job__stack svg { display: block; width: 28px; height: 28px; fill: currentColor; }
 /* Tools without a logo keep to a quiet typed label in the same row */
 .job__stack .is-text { font: 500 13px/1 var(--mono); white-space: nowrap; }
-.job__stack .is-wide svg { width: auto; height: 22px; }
-.job__stack .is-tall svg { height: 32px; }
 @media (hover: hover) { .job__stack li:hover { opacity: 1; } }
 
 /* ---------- Education ---------- */
@@ -898,8 +896,6 @@ html.is-modal { overflow: hidden; }
   :root { --gutter: 18px; }
   .job .job__stack { gap: 14px; margin-top: 16px; }
   .job__stack svg { width: 22px; height: 22px; }
-  .job__stack .is-wide svg { width: auto; height: 19px; }
-  .job__stack .is-tall svg { height: 28px; }
   .job__stack .is-text { font-size: 12px; }
   body { font-size: 16px; }
   .section { padding: 96px 0; }
