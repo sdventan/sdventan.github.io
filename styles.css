@@ -263,10 +263,11 @@ p { text-wrap: pretty; }
 }
 
 .hero__photo {
+  --photo-x: -42%;
   position: absolute; left: 50%; bottom: 0; z-index: 1;
   width: min(77svh, 840px, 118vw);
   /* The head sits at 42% of the photo's width: centre the head, not the body */
-  transform: translateX(-42%);
+  transform: translateX(var(--photo-x));
   will-change: transform;
 }
 .hero__photo img {
@@ -339,7 +340,7 @@ p { text-wrap: pretty; }
 .sda .hero { animation: hero-sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
 .sda .hero__photo { animation: photo-drift linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
 @keyframes hero-sink { to { transform: scale(0.95); opacity: 0.55; } }
-@keyframes photo-drift { from { transform: translateX(-42%); } to { transform: translateX(-42%) translateY(10vh); } }
+@keyframes photo-drift { from { transform: translateX(var(--photo-x)); } to { transform: translateX(var(--photo-x)) translateY(10vh); } }
 
 /* ---------- Sections ---------- */
 .section { padding: 128px 0; position: relative; }
@@ -814,7 +815,8 @@ html:not(.js) .deck__next { display: none; }
   .hero { max-height: none; }
   .hero__intro { right: var(--gutter); width: auto; padding: 16px; }
   .hero__intro h1 { font-size: 17px; }
-  .hero__photo { width: min(140vw, 620px, 62svh * 0.919); }
+  /* On phones the photo is wider than the screen: centre the body, not the head */
+  .hero__photo { width: min(140vw, 620px, 62svh * 0.919); --photo-x: -50%; }
   .sheet { border-radius: 24px 24px 0 0; }
   .hero__marquee { top: 46%; }
 

@@ -159,7 +159,7 @@ function updateHero(y) {
   hero.style.opacity = (1 - p * 0.45).toFixed(3);
   if (reduceMotion) return;
   hero.style.transform = p ? `scale(${(1 - p * 0.05).toFixed(4)})` : "";
-  heroPhoto.style.transform = `translateX(-42%) translateY(${(y * 0.1).toFixed(1)}px)`;
+  heroPhoto.style.transform = `translateX(var(--photo-x)) translateY(${(y * 0.1).toFixed(1)}px)`;
 }
 
 /* ---------- Work gallery: a 3D carousel ---------- */
