@@ -383,6 +383,66 @@ function tick() {
 tick();
 setInterval(tick, 20000);
 
+/* ---------- Education: a school's card opens its details ---------- */
+const campus = $("campus");
+const campusBody = $("campusBody");
+const campusCard = campus.querySelector(".campus__card");
+let campusFrom = null;       // the card that opened it, for the way back
+function lockPage(on) {
+  const root = document.documentElement;
+  if (on) { root.style.paddingRight = `${innerWidth - root.clientWidth}px`; root.classList.add("is-modal"); }
+  else { root.classList.remove("is-modal"); root.style.paddingRight = ""; }
+}
+function flip(card, to) {
+  // Grow from (or shrink back to) the card that was clicked
+  if (reduceMotion || !card) return Promise.resolve();
+  const a = card.getBoundingClientRect(), b = campusCard.getBoundingClientRect();
+  const from = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})`;
+  const open = to === "open";
+  const anim = campusCard.animate(
+    open ? [{ transform: from, opacity: 0 }, { transform: "none", opacity: 1 }]
+         : [{ transform: "none", opacity: 1 }, { transform: from, opacity: 0 }],
+    { duration: open ? 480 : 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: open ? "none" : "forwards" });
+  return anim.finished.catch(() => {});
+}
+function openSchool(btn) {
+  if (campus.open) return;
+  campusFrom = btn;
+  campusBody.replaceChildren($(`detail-${btn.dataset.school}`).content.cloneNode(true));
+  campusBody.scrollTop = 0;
+  campusCard.getAnimations().forEach((x) => x.cancel());
+  lockPage(true);
+  campus.showModal();
+  requestAnimationFrame(() => campus.classList.add("is-open"));
+  flip(btn.closest(".school"), "open");
+}
+let closing = false;
+async function closeSchool() {
+  if (!campus.open || closing) return;
+  closing = true;
+  campus.classList.remove("is-open");
+  await flip(campusFrom && campusFrom.closest(".school"), "close");
+  if (campus.open) campus.close();
+  closing = false;
+}
+// Runs however it closed (button, backdrop, Esc): tidy up and hand focus back
+campus.addEventListener("close", () => {
+  campus.classList.remove("is-open");
+  campusCard.getAnimations().forEach((x) => x.cancel());
+  lockPage(false);
+  if (campusFrom) campusFrom.focus({ preventScroll: true });
+});
+document.querySelectorAll(".school__open").forEach((b) => {
+  b.addEventListener("click", () => openSchool(b));
+  // Start fetching the photo as soon as someone shows interest
+  const warm = () => { const i = new Image(); i.src = $(`detail-${b.dataset.school}`).content.querySelector(".campus__img").getAttribute("src"); };
+  b.addEventListener("pointerenter", warm, { once: true });
+  b.addEventListener("focus", warm, { once: true });
+});
+$("campusClose").addEventListener("click", closeSchool);
+campus.addEventListener("click", (e) => { if (e.target === campus) closeSchool(); });
+campus.addEventListener("cancel", (e) => { e.preventDefault(); closeSchool(); });
+
 /* ---------- Contact: copy email, message window ---------- */
 const toastEl = $("toast");
 let toastTimer;

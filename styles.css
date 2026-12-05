@@ -640,6 +640,20 @@ html:not(.js) .deck__next { display: none; }
   display: flex; flex-direction: column;
   background: var(--surface); border-radius: 20px; padding: 32px 36px 34px;
 }
+.school { position: relative; }
+/* The whole card opens the details: one stretched button, no extra chrome */
+.school__open { position: absolute; inset: 0; z-index: 2; border: 0; padding: 0; background: transparent; border-radius: inherit; cursor: pointer; }
+.school__open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.school::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: var(--shadow), inset 0 0 0 1.5px var(--ink);
+  opacity: 0; transition: opacity 240ms ease;
+}
+@media (hover: hover) {
+  .school:hover::after { opacity: 1; }
+  .school:hover .school__more::after { transform: translateX(4px); }
+}
+.school .school__more { margin-top: 18px; color: var(--ink); align-self: flex-start; }
 .school__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 64px; }
 .school__logo { height: 62px; width: auto; flex: none; }
 .school__clock { margin: 0; display: grid; justify-items: end; gap: 6px; text-align: right; }
@@ -780,6 +794,65 @@ html:not(.js) .deck__next { display: none; }
   transition: opacity 250ms ease, transform 400ms var(--ease);
 }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- School details (opens from the education cards) ---------- */
+.campus {
+  border: 0; padding: 0; margin: auto; background: transparent; color: var(--ink);
+  width: min(920px, calc(100vw - 32px)); max-width: none;
+  max-height: min(90svh, 900px); overflow: visible;
+}
+.campus::backdrop { background: rgba(7, 8, 11, 0.62); opacity: 0; transition: opacity 320ms ease; }
+.campus.is-open::backdrop { opacity: 1; }
+.campus__card {
+  position: relative; display: flex; flex-direction: column;
+  max-height: min(90svh, 900px); border-radius: 24px; overflow: hidden;
+  background: var(--surface); box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line);
+  transform-origin: 0 0;
+}
+.campus__scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.campus__close {
+  position: absolute; top: 14px; right: 14px; z-index: 3; width: 42px; height: 42px; border-radius: 50%;
+  background: var(--bg); box-shadow: var(--shadow);
+}
+.campus__photo { position: relative; margin: 0; aspect-ratio: 2 / 0.86; background: var(--line); }
+.campus__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.campus__logo {
+  position: absolute; left: 36px; bottom: -36px; z-index: 2;
+  display: grid; place-items: center; padding: 14px 20px; border-radius: 18px;
+  background: #fff; box-shadow: var(--shadow-lg);
+}
+.campus__logo img { display: block; height: 58px; width: auto; }
+.campus__body { padding: 64px 40px 34px; }
+.campus__place { margin: 0 0 8px; font: 500 13px/1.4 var(--mono); color: var(--muted); }
+.campus h2 { margin: 0; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.campus__degree { margin: 10px 0 0; max-width: 56ch; color: var(--ink-2); font-size: 17px; text-wrap: pretty; }
+.campus__facts { display: flex; flex-wrap: wrap; gap: 14px 56px; margin: 30px 0 0; }
+.campus__facts dt { font: 500 13px/1.4 var(--mono); color: var(--muted); }
+.campus__facts dd { margin: 4px 0 0; font-size: 26px; line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; }
+.campus__h { margin: 44px 0 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+.campus__list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 30px; }
+.campus__list li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 8px 28px; }
+.campus__when { margin: 3px 0 0; font: 500 13px/1.5 var(--mono); color: var(--muted); }
+.campus__list h4 { margin: 0 0 8px; font-size: 18px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.campus__list p { margin: 0; }
+.campus__list li > div p { color: var(--ink-2); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
+.campus__list .campus__stack { margin-top: 10px; font: 500 13px/1.5 var(--mono); color: var(--muted); }
+.campus__credit { margin: 40px 0 0; font-size: 12.5px; color: var(--muted); }
+.campus__credit a { color: inherit; text-underline-offset: 2px; }
+html.is-modal { overflow: hidden; }
+
+@media (max-width: 640px) {
+  .campus { width: calc(100vw - 20px); max-height: 92svh; }
+  .campus__card { max-height: 92svh; border-radius: 20px; }
+  .campus__photo { aspect-ratio: 16 / 9; }
+  .campus__logo { left: 22px; bottom: -30px; padding: 11px 16px; }
+  .campus__logo img { height: 46px; }
+  .campus__body { padding: 52px 22px 26px; }
+  .campus__facts { gap: 14px 36px; }
+  .campus__list li { grid-template-columns: 1fr; }
+  .campus__when { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .campus::backdrop, .school::after { transition: none; } }
 
 /* ---------- Tablet and phone ---------- */
 @media (max-width: 960px) {

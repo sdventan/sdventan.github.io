@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=37" />
   <script>
     (function () {
       var d = document.documentElement, t = null;
@@ -334,6 +334,7 @@
         <!-- Logos from Wikimedia Commons: UH mark (public domain); AIM logo 2017 (CC BY-SA 4.0) -->
         <div class="edu__grid">
           <article class="school reveal">
+            <button class="school__open" type="button" data-school="uh" aria-haspopup="dialog"><span class="sr-only">What I did at the University of Houston</span></button>
             <div class="school__top">
               <img class="school__logo" src="assets/schools/uh.svg" alt="" width="65" height="62" />
               <p class="school__clock">
@@ -345,9 +346,11 @@
             <p class="school__sub">C. T. Bauer College of Business</p>
             <p class="school__degree">BBA in Management Information Systems</p>
             <p class="school__meta">GPA 3.58</p>
+            <span class="school__more arrow-link" aria-hidden="true">What I Did There</span>
           </article>
           <p class="edu__apart reveal" style="--d: 220ms"><b id="eduApart">14</b> <span>hours apart</span></p>
           <article class="school reveal" style="--d: 120ms">
+            <button class="school__open" type="button" data-school="aim" aria-haspopup="dialog"><span class="sr-only">What I did at the Asian Institute of Management</span></button>
             <div class="school__top">
               <img class="school__logo" src="assets/schools/aim.svg" alt="" width="86" height="62" />
               <p class="school__clock">
@@ -358,6 +361,7 @@
             <h3>Asian Institute of Management</h3>
             <p class="school__degree">BS in Data Science and Business Administration</p>
             <p class="school__meta">GPA 3.54, with three semesters on the Dean's List</p>
+            <span class="school__more arrow-link" aria-hidden="true">What I Did There</span>
           </article>
         </div>
       </div>
@@ -458,6 +462,86 @@
 
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
-  <script src="script.js?v=31"></script>
+  <!-- Campus photos from Wikimedia Commons: Hoffman Hall by RJN2 (CC BY-SA 3.0); AIM, Makati City by Ralff Nestor Nacor (CC BY-SA 4.0) -->
+  <dialog class="campus" id="campus" aria-labelledby="campusTitle">
+    <div class="campus__card">
+      <button class="icon-btn campus__close" id="campusClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+      </button>
+      <div class="campus__scroll" id="campusBody"></div>
+    </div>
+  </dialog>
+
+  <template id="detail-uh">
+    <figure class="campus__photo">
+      <img class="campus__img" src="assets/schools/uh-campus.webp" alt="Philip G. Hoffman Hall and its fountain on the University of Houston campus" width="1760" height="880" />
+      <span class="campus__logo"><img src="assets/schools/uh.svg" alt="" width="65" height="62" /></span>
+    </figure>
+    <div class="campus__body">
+      <p class="campus__place">Houston, Texas</p>
+      <h2 id="campusTitle">University of Houston</h2>
+      <p class="campus__degree">BBA in Management Information Systems, C. T. Bauer College of Business</p>
+      <dl class="campus__facts">
+        <div><dt>GPA</dt><dd>3.58</dd></div>
+        <div><dt>Graduating</dt><dd>May 2027</dd></div>
+      </dl>
+      <h3 class="campus__h">What I Did There</h3>
+      <ul class="campus__list">
+        <li>
+          <p class="campus__when">Oct 2026 To Present</p>
+          <div>
+            <h4>Data &amp; Analytics Student Manager, UH Softball</h4>
+            <p>I collect pitch, swing and batted-ball data live during games and scrimmages with SmartPark, then clean and check it and upload it to one central database. Coaches use it for analysis and to develop players.</p>
+          </div>
+        </li>
+        <li>
+          <p class="campus__when">Team Project, MIS 3371, 2026</p>
+          <div>
+            <h4>Backyard Live Concert Ticketing</h4>
+            <p>A walk-in-only venue moved its door sales online. Customers browse shows and lineups, check what's left, buy in three steps, and get a confirmation number to look the order up later. Every order is checked against the venue's rules on the server.</p>
+            <p class="campus__stack">AWS Amplify, API Gateway, Lambda, DynamoDB</p>
+          </div>
+        </li>
+      </ul>
+      <p class="campus__credit">Photo: RJN2, <a href="https://commons.wikimedia.org/wiki/File:Philip_G._Hoffman_Hall.JPG" target="_blank" rel="noopener">CC BY-SA 3.0, via Wikimedia Commons</a></p>
+    </div>
+  </template>
+
+  <template id="detail-aim">
+    <figure class="campus__photo">
+      <img class="campus__img" src="assets/schools/aim-campus.webp" alt="The Asian Institute of Management building and entrance sign in Makati City" width="1760" height="880" />
+      <span class="campus__logo"><img src="assets/schools/aim.svg" alt="" width="86" height="62" /></span>
+    </figure>
+    <div class="campus__body">
+      <p class="campus__place">Makati City, Philippines</p>
+      <h2 id="campusTitle">Asian Institute of Management</h2>
+      <p class="campus__degree">BS in Data Science and Business Administration</p>
+      <dl class="campus__facts">
+        <div><dt>GPA</dt><dd>3.54</dd></div>
+        <div><dt>Dean's List</dt><dd>3 semesters</dd></div>
+        <div><dt>Graduating</dt><dd>May 2027</dd></div>
+      </dl>
+      <h3 class="campus__h">What I Did There</h3>
+      <ul class="campus__list">
+        <li>
+          <p class="campus__when">Undergraduate Thesis, 2026</p>
+          <div>
+            <h4>Pharmacogenomic Network Analysis</h4>
+            <p>As part of the research team, I cleaned and combined 22,000+ ClinPGx records covering 651 drugs and 2,955 gene variants, and helped hand-label 200 as ground truth for benchmarking BERT, LLaMA and GPT-4o-mini (the best reached 64% accuracy). I also helped build drug and gene graphs with 3,606 nodes and over 100,000 edges in PyTorch Geometric and NetworkX, clustered with Louvain.</p>
+          </div>
+        </li>
+        <li>
+          <p class="campus__when">Team Coursework, 2025</p>
+          <div>
+            <h4>Applied Machine Learning Projects</h4>
+            <p>We trained a CNN on a balanced set of 20,000 real and StyleGAN2-generated faces and reached 87% validation accuracy, beating a pretrained EfficientNetB0. We also audited a clinical AI model, rebuilt it as a Random Forest explained with SHAP values, and worked on fraud detection, rule mining, ARIMA forecasting and an AWS-deployed recommender.</p>
+          </div>
+        </li>
+      </ul>
+      <p class="campus__credit">Photo: Ralff Nestor Nacor, <a href="https://commons.wikimedia.org/wiki/File:Asian_Institute_of_Management,_Makati_City,_May_2024.jpg" target="_blank" rel="noopener">CC BY-SA 4.0, via Wikimedia Commons</a></p>
+    </div>
+  </template>
+
+  <script src="script.js?v=33"></script>
 </body>
 </html>
