@@ -480,7 +480,7 @@ html:not(.js) .project + .project { margin-top: 56px; }
 .skills__grid { display: grid; grid-template-columns: 9fr 14fr; gap: 56px; align-items: center; }
 .tools {
   list-style: none; margin: 40px 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 8px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 8px; /* 24 tools: full rows at 4 and 8 */
 }
 .tools li {
   --c: var(--ink-2);
@@ -887,7 +887,7 @@ html.is-modal { overflow: hidden; }
   .project .project__stack { margin-top: 18px; gap: 20px; }
   .project__stack svg { width: 26px; height: 26px; }
   .project .project__links { margin-top: 18px; }
-  .tools { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .tools { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .exp__grid { grid-template-columns: 1fr; gap: 0; }
   .exp__year { display: none; }
 }
@@ -913,7 +913,7 @@ html.is-modal { overflow: hidden; }
 
   .flow { --sw: 82vw; }
 
-  .tools { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 4px; }
+  .tools { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 4px; }
   .tools li { font-size: 11.5px; }
   .skills__cards { grid-template-columns: 1fr; }
   .skill--wide { display: block; }
