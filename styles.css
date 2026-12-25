@@ -257,6 +257,20 @@ p { text-wrap: pretty; }
   color: transparent;
   -webkit-text-stroke: 1.5px var(--stroke);
 }
+/* The name is a choir: every letter is a voice you can press */
+.nl {
+  display: inline-block; font-style: normal; cursor: pointer; pointer-events: auto;
+  user-select: none; -webkit-user-select: none; touch-action: pan-y;
+  transform-origin: 50% 86%;
+  transition: transform 600ms var(--ease), color 450ms ease;
+}
+@media (hover: hover) { .nl:hover { transform: scaleY(1.06); transition-duration: 160ms; } }
+.nl.is-singing {
+  color: var(--accent); -webkit-text-stroke-color: var(--accent);
+  transform: scaleY(1.12); transition-duration: 90ms;
+  animation: vibrato 170ms ease-in-out 220ms infinite alternate;
+}
+@keyframes vibrato { from { transform: scaleY(1.12); } to { transform: scaleY(1.16); } }
 .marquee__track span::after {
   content: ""; width: 0.11em; height: 0.11em; border-radius: 50%;
   background: var(--accent);
@@ -269,6 +283,7 @@ p { text-wrap: pretty; }
   /* The head sits at 42% of the photo's width: centre the head, not the body */
   transform: translateX(var(--photo-x));
   will-change: transform;
+  pointer-events: none; /* so the letters behind it can be pressed */
 }
 .hero__photo img {
   width: 100%; height: auto; user-select: none; -webkit-user-drag: none;
@@ -290,7 +305,7 @@ p { text-wrap: pretty; }
 .hero__intro {
   position: absolute; z-index: 2;
   left: max(var(--gutter), calc((100vw - var(--wrap)) / 2));
-  top: 36%;
+  bottom: 40px; /* below the big name, so nothing covers it */
   width: 300px;
   padding: 20px 20px 18px;
   background: var(--raised);
@@ -303,6 +318,16 @@ p { text-wrap: pretty; }
   display: flex; align-items: center; gap: 8px;
   margin-top: 14px; font-size: 13.5px; color: var(--ink-2); font-weight: 500;
 }
+.hero__sing {
+  position: absolute; z-index: 2;
+  right: max(var(--gutter), calc((100vw - var(--wrap)) / 2));
+  top: calc(44% + 6vw + 34px); /* just under the big name */
+  background: var(--raised); color: var(--ink);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--line);
+}
+@media (hover: hover) { .hero__sing:hover { background: var(--ink); color: var(--bg); } }
+.js .hero__sing { animation: rise 900ms var(--ease) 500ms both; }
+.hero__sing[hidden] { display: none; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
 
 .hero__scroll {
@@ -477,73 +502,38 @@ html:not(.js) .project + .project { margin-top: 56px; }
 .more__lang { font: 500 12.5px/1 var(--mono); color: var(--muted); }
 
 /* ---------- Skills ---------- */
-.skills__grid { display: grid; grid-template-columns: 9fr 14fr; gap: 56px; align-items: center; }
+.skills__head { display: grid; grid-template-columns: 7fr 5fr; gap: 24px 72px; align-items: start; }
+.skills__head .section__lede { margin: 4px 0 0; }
+.skills__cards { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; margin-top: 56px; }
+.skill { display: flex; flex-direction: column; background: var(--surface); border-radius: 20px; padding: 32px; }
+.skill h3 { margin: 0 0 10px; font-size: 22px; font-weight: 600; line-height: 1.25; }
+.skill p { margin: 0; max-width: 46ch; color: var(--muted); font-size: 15.5px; }
+.skill .tools { margin-top: auto; padding-top: 36px; }
+/* The largest set runs across the full width: words left, logos right */
+.skill--wide { grid-column: 1 / -1; display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+.skill--wide .tools { margin: 0; padding: 0; }
 .tools {
-  list-style: none; margin: 40px 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 8px; /* 24 tools: full rows at 4 and 8 */
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 26px 8px;
 }
 .tools li {
   --c: var(--ink-2);
-  display: flex; flex-direction: column; align-items: center; gap: 9px;
-  font-size: 12.5px; line-height: 1.2; color: var(--muted); text-align: center;
-  transition: opacity 300ms ease;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 13px; line-height: 1.2; color: var(--muted); text-align: center;
 }
-.logo, .glyph { width: 28px; height: 28px; flex: none; transition: transform 300ms var(--ease); }
+.logo, .glyph { width: 30px; height: 30px; flex: none; }
 .logo {
   background: var(--c);
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
-  transition: background-color 300ms ease, transform 300ms var(--ease);
+  transition: background-color 300ms ease;
 }
-.glyph { fill: var(--c); font-family: var(--font); transition: fill 300ms ease, transform 300ms var(--ease); }
+.glyph { fill: var(--c); font-family: var(--font); transition: fill 300ms ease; }
 .glyph .line, .glyph .cut-line { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .glyph .line { stroke: var(--c); transition: stroke 300ms ease; }
-.glyph .cut-line { stroke: var(--bg); }
-.glyph .cut { fill: var(--bg); }
-
-/* A card lights up its own tools and dims the rest */
-.tools[data-active="data"] li:not([data-group="data"]),
-.tools[data-active="web"] li:not([data-group="web"]),
-.tools[data-active="ops"] li:not([data-group="ops"]) { opacity: 0.22; }
-.tools[data-active="data"] li[data-group="data"],
-.tools[data-active="web"] li[data-group="web"],
-.tools[data-active="ops"] li[data-group="ops"] { --c: var(--brand, var(--ink)); color: var(--ink); }
-.tools[data-active] li .logo, .tools[data-active] li .glyph { transform: none; }
-@media (hover: hover) {
-  .tools li:hover { --c: var(--brand, var(--ink)); color: var(--ink); }
-  .tools li:hover .logo, .tools li:hover .glyph { transform: translateY(-2px); }
-}
-
-.skills__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.skill { background: var(--surface); border-radius: 18px; padding: 28px; transition: background-color 300ms ease; }
-/* The wide card is split on the same line as the two cards above it
-   (half the 16px gap plus both cards' 28px padding, twice: 72px), so
-   its tool list starts exactly where the right card's text starts */
-.skill--wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 72px; }
-.skill--wide .skill__glyph { grid-area: 1 / 1; }
-.skill--wide .skill__text { grid-area: 2 / 1; }
-.skill--wide .skill__tools { grid-area: 2 / 2; align-self: start; margin-top: 2px; }
-.skill.is-lit { background: var(--surface-2); }
-[data-theme="light"] .skill.is-lit { background: var(--raised); }
-.skill__glyph {
-  width: 34px; height: 34px; margin-bottom: 26px;
-  fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
-}
-.skill h3 { margin: 0 0 10px; font-size: 20px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
-.skill p { margin: 0; color: var(--muted); font-size: 15.5px; text-wrap: pretty; }
-/* Tools as a plain two-column list, so every name starts on a straight line.
-   The first column fits "PyTorch Geometric" and is the same in every card. */
-.skill__tools {
-  list-style: none; margin: 22px 0 0; padding: 0;
-  display: grid; grid-template-columns: 10em minmax(0, 1fr); gap: 7px 12px;
-  font-size: 14.5px; line-height: 1.45; color: var(--ink-2);
-}
-.skill__tools li { display: flex; align-items: center; gap: 9px; }
-.skill__tools li::before {
-  content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%;
-  background: var(--faint); transition: background-color 300ms ease;
-}
-.skill.is-lit .skill__tools li::before { background: var(--accent); }
+.glyph .cut-line { stroke: var(--surface); }
+.glyph .cut { fill: var(--surface); }
+@media (hover: hover) { .tools li:hover { --c: var(--brand, var(--ink)); color: var(--ink); } }
 
 /* ---------- About ---------- */
 .about__grid { display: grid; grid-template-columns: 7fr 5fr; gap: 72px; align-items: center; }
@@ -569,18 +559,27 @@ html:not(.js) .project + .project { margin-top: 56px; }
   display: flex; flex-direction: column; justify-content: flex-end;
   padding: 24px;
   border-radius: 20px;
-  background: var(--ink); color: var(--bg);
-  box-shadow: var(--shadow-lg);
+  background: #111318; color: #f1f2f5;
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--r, 0deg));
   transition: transform 650ms var(--ease);
   cursor: grab; touch-action: none; user-select: none;
 }
-[data-theme="dark"] .deck__card { background: var(--surface-2); color: var(--ink); box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line); }
+.deck__card:nth-child(2) { background: #a51c28; }
+.deck__card:nth-child(3) { background: #343842; }
+.deck__card:nth-child(4) { background: #e9e9ec; color: #0c0d10; }
+[data-theme="dark"] .deck__card:nth-child(1) { background: #1f222a; }
+.deck__card::before {
+  content: attr(data-word); position: absolute; left: 20px; top: 62px;
+  font: 400 104px/1 var(--outline); color: transparent; -webkit-text-stroke: 1.5px currentColor;
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.5);
+}
+.deck__card:nth-child(4)::before { -webkit-text-stroke-color: rgba(12, 13, 16, 0.45); }
 .deck__card.is-dragging { transition: none; cursor: grabbing; }
-.deck__count { position: absolute; top: 22px; left: 24px; font: 500 12.5px/1 var(--mono); opacity: 0.6; transition: opacity 300ms ease; }
+.deck__count { position: absolute; top: 22px; left: 24px; font: 500 12.5px/1 var(--mono); opacity: 0.75; transition: opacity 300ms ease; }
 .js .deck__card:not(.is-top) .deck__count { opacity: 0; }
 .deck__title { margin: 0 0 8px; font-size: 30px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; }
-.deck__text { margin: 0; font-size: 15px; line-height: 1.45; opacity: 0.75; }
+.deck__text { margin: 0; font-size: 15px; line-height: 1.45; opacity: 0.85; }
 .deck__next {
   border: 0; background: none; padding: 8px 4px; cursor: pointer;
   font-size: 14px; font-weight: 600; color: var(--muted);
@@ -713,12 +712,12 @@ html:not(.js) .deck__next { display: none; }
 .hobby:nth-child(2), .hobby:nth-child(3) { grid-column: span 5; }
 .hobby::before {
   content: attr(data-word);
-  position: absolute; top: -0.14em; right: 0.08em;
-  font: 400 140px/1 var(--outline);
-  color: transparent; -webkit-text-stroke: 1.5px rgba(12, 13, 16, 0.14);
+  position: absolute; top: 24px; right: 24px;
+  font: 400 104px/1 var(--outline);
+  color: transparent; -webkit-text-stroke: 1.5px rgba(12, 13, 16, 0.26);
   pointer-events: none;
 }
-[data-theme="dark"] .hobby::before { -webkit-text-stroke-color: rgba(236, 238, 242, 0.13); }
+[data-theme="dark"] .hobby::before { -webkit-text-stroke-color: rgba(236, 238, 242, 0.24); }
 .hobby h3 { position: relative; margin: 0 0 8px; font-size: 21px; font-weight: 600; }
 .hobby p { position: relative; margin: 0; max-width: 46ch; color: var(--muted); font-size: 15.5px; }
 
@@ -874,12 +873,13 @@ html.is-modal { overflow: hidden; }
   .nav__end { margin-left: auto; }
   .nav__menu-btn { display: inline-grid; }
 
-  .hero__intro { top: 96px; left: var(--gutter); }
+  .hero__intro { top: 96px; bottom: auto; left: var(--gutter); }
+  .hero__sing { top: auto; bottom: 24px; left: var(--gutter); right: var(--gutter); height: 46px; }
   .hero__photo { width: min(70svh * 0.919, 620px, 118vw); }
   .hero__marquee { top: 52%; }
   .hero__scroll { display: none; }
 
-  .skills__grid, .about__grid, .contact__grid { grid-template-columns: 1fr; gap: 48px; }
+  .skills__head, .about__grid, .contact__grid { grid-template-columns: 1fr; gap: 48px; }
   .work { padding: 112px 0 96px; }
   .flow { --sw: clamp(290px, 64vw, 600px); }
   .project { display: block; }
@@ -887,7 +887,8 @@ html.is-modal { overflow: hidden; }
   .project .project__stack { margin-top: 18px; gap: 20px; }
   .project__stack svg { width: 26px; height: 26px; }
   .project .project__links { margin-top: 18px; }
-  .tools { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .skills__head { gap: 16px; }
+  .skill--wide { grid-template-columns: 1fr; gap: 36px; }
   .exp__grid { grid-template-columns: 1fr; gap: 0; }
   .exp__year { display: none; }
 }
@@ -913,11 +914,9 @@ html.is-modal { overflow: hidden; }
 
   .flow { --sw: 82vw; }
 
-  .tools { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 4px; }
-  .tools li { font-size: 11.5px; }
+  .tools { grid-template-columns: repeat(min(var(--cols), 4), minmax(0, 1fr)); gap: 22px 4px; }
+  .tools li { font-size: 12px; }
   .skills__cards { grid-template-columns: 1fr; }
-  .skill--wide { display: block; }
-  .skill--wide .skill__tools { margin-top: 22px; }
   .skill { padding: 24px; }
 
   .about__id { align-items: flex-start; }
@@ -937,7 +936,7 @@ html.is-modal { overflow: hidden; }
   .edu__apart::after { top: 100%; }
 
   .hobby, .hobby:nth-child(n) { grid-column: 1 / -1; padding-top: 118px; }
-  .hobby::before { font-size: 110px; }
+  .hobby::before { font-size: 80px; top: 18px; }
 
   .more__list a { grid-template-columns: 1fr; gap: 4px; }
   .section .contact__title { font-size: clamp(50px, 16vw, 96px); }
@@ -949,6 +948,7 @@ html.is-modal { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
   .js .reveal { transform: none; transition: opacity 400ms ease; }
+  .nl, .nl:hover, .nl.is-singing { transform: none; animation: none; }
   .flow__slide, .deck__card, .js .project { transition-duration: 1ms; }
   .hero__scroll::after { animation: none; }
   .type__caret { display: none; }
