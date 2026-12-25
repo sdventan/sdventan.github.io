@@ -854,6 +854,114 @@ html.is-modal { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .campus::backdrop, .school::after { transition: none; } }
 
+/* ---------- The entrance: scan a visitor badge, the doors open ---------- */
+.gate { display: none; }
+.gated .gate, .gate-opening .gate {
+  display: block; position: fixed; inset: 0; z-index: 1000; overflow: hidden;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  --door: #d9d9dd; --door-line: rgba(12, 13, 16, 0.2); --pool: rgba(255, 255, 255, 0.95);
+}
+[data-theme="dark"] .gate { --door: #0f1116 !important; --door-line: rgba(236, 238, 242, 0.16) !important; --pool: rgba(205, 210, 224, 0.11) !important; }
+.gate-opening .gate { pointer-events: none; }
+/* The hero waits behind the doors and plays its own entrance as they part */
+.gated .hero *, .gated .hero *::before, .gated .hero *::after { animation-play-state: paused !important; }
+
+.door {
+  position: absolute; top: 0; bottom: 0; width: 50.05%; overflow: hidden; background-color: var(--door);
+  transition: transform 1250ms cubic-bezier(0.7, 0, 0.15, 1);
+}
+/* One pool of light, shared by both doors, so it splits as they open */
+.door::before { content: ""; position: absolute; top: 45%; width: 1500px; height: 1100px; translate: 0 -50%; background: radial-gradient(closest-side, var(--pool), transparent); }
+.door--left { left: 0; box-shadow: inset -1px 0 0 var(--door-line); }
+.door--right { right: 0; box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.12); }
+.door--left::before { right: -750px; }
+.door--right::before { left: -750px; }
+.gate.is-open .door--left { transform: translateX(-102%); }
+.gate.is-open .door--right { transform: translateX(102%); }
+.door__word {
+  position: absolute; top: 45%; translate: 0 -50%;
+  font: 400 min(14.2vw, 290px)/1 var(--outline); text-transform: uppercase; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1.5px var(--door-line);
+}
+.door--left .door__word { right: 0.13em; }
+.door--right .door__word { left: 0.13em; }
+
+.lanyard { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; overflow: visible; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.16)); }
+.lanyard path { fill: none; stroke-linejoin: round; }
+.lanyard .strap { stroke: #a51c28; stroke-width: 15; }
+.lanyard .strap:first-child { stroke: #84141f; }
+.lanyard .stitch { stroke: rgba(255, 255, 255, 0.34); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.gate:not(.is-ready) .badge, .gate:not(.is-ready) .lanyard { visibility: hidden; }
+
+.badge {
+  position: absolute; left: 0; top: 0; width: 248px; padding: 26px 0 0; border: 0; background: none;
+  color: #0c0d10; text-align: left; cursor: grab; touch-action: none;
+  transform-origin: 50% 0; will-change: transform;
+}
+.badge:focus-visible { outline: none; }
+.badge:focus-visible .badge__card { outline: 2px solid var(--accent); outline-offset: 4px; }
+.is-held .badge { cursor: grabbing; }
+.badge__clip { position: absolute; z-index: 1; left: 50%; top: -8px; width: 26px; height: 52px; translate: -50% 0; border-radius: 6px 6px 13px 13px; background: #c3c6cc; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 5px 0 0 rgba(255, 255, 255, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25); }
+.badge__card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  height: 340px; padding: 62px 22px 22px; border-radius: 18px; background: #fdfdfd;
+  box-shadow: 0 2px 5px rgba(10, 11, 14, 0.14), 0 34px 60px -14px rgba(10, 11, 14, 0.42), inset 0 0 0 1px rgba(12, 13, 16, 0.07);
+}
+/* The slot the clip goes through */
+.badge__card::before { content: ""; position: absolute; left: 50%; top: 13px; width: 58px; height: 12px; translate: -50% 0; border-radius: 6px; background: #d4d6da; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25); }
+.badge__title { margin: 0 0 0 -2px; font: 400 47px/1 var(--outline); letter-spacing: -0.01em; }
+.badge__host { display: flex; align-items: center; gap: 12px; margin-top: 26px; font-size: 13px; line-height: 1.35; color: #565961; }
+.badge__host img { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+.badge__host b { display: block; font-size: 15px; font-weight: 600; color: #0c0d10; }
+.badge__foot { display: grid; gap: 10px; margin-top: auto; font: 500 12px/1 var(--mono); color: #565961; }
+.badge__foot svg { width: 100%; height: 34px; fill: #0c0d10; }
+.stamp {
+  position: absolute; right: 16px; bottom: 74px; padding: 9px 12px 8px; border: 3px solid #b01f2b; border-radius: 8px;
+  color: #b01f2b; background: rgba(253, 253, 253, 0.9); font: 500 11px/1 var(--mono); text-align: center;
+  rotate: -9deg; opacity: 0; scale: 1.9;
+}
+.stamp b { display: block; margin-bottom: 6px; font: 400 21px/1 var(--outline); text-transform: uppercase; }
+.is-in .stamp { opacity: 1; scale: 1; transition: scale 240ms cubic-bezier(0.3, 0, 0.2, 1.3), opacity 90ms ease; }
+/* The line of light that reads the badge */
+.badge__scan { position: absolute; left: 0; right: 0; top: 0; height: 90px; opacity: 0; background: rgba(176, 31, 43, 0.13); border-bottom: 2px solid #e0303f; transform: translateY(-92px); }
+.is-reading .badge__scan { opacity: 1; transform: translateY(345px); transition: transform 620ms cubic-bezier(0.45, 0, 0.55, 1); }
+
+.reader {
+  position: absolute; left: 50%; top: 45%; translate: 0 -50%; width: 176px; height: 250px; border-radius: 26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: #15171c; color: #f1f2f5;
+  box-shadow: 0 2px 4px rgba(10, 11, 14, 0.3), 0 30px 50px -16px rgba(10, 11, 14, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --near: 0; --led: #ec5f68;
+}
+[data-theme="dark"] .reader { background: #23262e; }
+.reader__waves { width: 66px; height: 66px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.reader__waves path { opacity: calc(0.35 + var(--near) * 0.65); animation: wave 1800ms ease-in-out infinite; }
+.reader__waves path:nth-child(2) { animation-delay: 160ms; }
+.reader__waves path:nth-child(3) { animation-delay: 320ms; }
+@keyframes wave { 50% { opacity: 1; } }
+.reader__screen { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.2; }
+.reader__light { position: absolute; left: 26px; right: 26px; bottom: 20px; height: 5px; border-radius: 3px; background: var(--led); opacity: calc(0.45 + var(--near) * 0.55); transition: background-color 160ms ease; }
+.is-in .reader { --led: #35c777; }
+.is-in .reader__waves path { animation: none; opacity: 1; stroke: #35c777; }
+.gate__skip { position: absolute; right: 24px; bottom: 24px; transition: opacity 200ms ease; }
+.gate.is-open .gate__skip { opacity: 0; }
+
+@media (max-width: 699px) {
+  .badge { width: 190px; padding-top: 20px; }
+  .badge__clip { width: 22px; height: 44px; }
+  .badge__card { height: 262px; padding: 50px 16px 16px; border-radius: 15px; }
+  .badge__title { font-size: 36px; }
+  .badge__host { gap: 9px; margin-top: 18px; font-size: 11.5px; }
+  .badge__host img { width: 40px; height: 40px; }
+  .badge__host b { font-size: 13px; }
+  .badge__foot svg { height: 26px; }
+  .stamp { bottom: 58px; right: 10px; }
+  .door__word { top: 56%; }
+  .reader { left: auto; right: 22px; top: 74%; width: 136px; height: 188px; border-radius: 22px; gap: 14px; }
+  .reader__waves { width: 52px; height: 52px; }
+  .reader__screen { font-size: 13px; }
+}
+
 /* ---------- Tablet and phone ---------- */
 @media (max-width: 960px) {
   .nav__links { display: none; }
