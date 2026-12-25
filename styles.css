@@ -165,7 +165,7 @@ p { text-wrap: pretty; }
 }
 .nav__bar {
   pointer-events: auto;
-  max-width: 1080px; height: 58px; margin: 0 auto;
+  max-width: calc(var(--wrap) + 36px); height: 58px; margin: 0 auto;
   display: flex; align-items: center; gap: 16px;
   padding: 0 10px 0 12px;
   background: var(--raised);
@@ -640,7 +640,7 @@ html:not(.js) .deck__next { display: none; }
   display: flex; flex-direction: column;
   background: var(--surface); border-radius: 20px; padding: 32px 36px 34px;
 }
-.school { position: relative; }
+.school { position: relative; overflow: hidden; }
 /* The whole card opens the details: one stretched button, no extra chrome */
 .school__open { position: absolute; inset: 0; z-index: 2; border: 0; padding: 0; background: transparent; border-radius: inherit; cursor: pointer; }
 .school__open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -654,10 +654,12 @@ html:not(.js) .deck__next { display: none; }
   .school:hover .school__more::after { transform: translateX(4px); }
 }
 .school .school__more { margin-top: 18px; color: var(--ink); align-self: flex-start; }
-.school__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 64px; }
-.school__logo { height: 62px; width: auto; flex: none; }
-.school__clock { margin: 0; display: grid; justify-items: end; gap: 6px; text-align: right; }
+.school__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 26px; }
+.school__photo { flex: none; width: calc(100% + 72px); max-width: none; height: 170px; min-height: 0; margin: -32px -36px 0; object-fit: cover; }
+.school__logo { position: relative; box-sizing: content-box; height: 52px; width: auto; flex: none; margin-top: -42px; padding: 12px 16px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+.school .school__clock { margin-top: 16px; display: grid; justify-items: end; gap: 6px; text-align: right; }
 .school__now {
+  white-space: nowrap;
   display: inline-flex; align-items: center; gap: 8px;
   font: 500 20px/1 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums;
 }
@@ -668,7 +670,7 @@ html:not(.js) .deck__next { display: none; }
 .school p { margin: 0; }
 .school__sub { color: var(--muted); }
 .school .school__degree { margin-top: 4px; }
-.school .school__meta { margin-top: auto; padding-top: 32px; color: var(--ink-2); font-size: 15.5px; }
+.school .school__meta { margin-top: 18px; color: var(--ink-2); font-size: 15.5px; }
 
 .edu__apart {
   position: relative; align-self: center; justify-self: center;
@@ -964,6 +966,79 @@ html.is-modal { overflow: hidden; }
   .reader__screen { font-size: 13px; }
 }
 
+/* ---------- One screen per section ----------
+   On desktop every section in the menu fills the window exactly, so a menu link
+   lands on one complete page. Experience is the exception: it's a list to read.
+   --u is one design pixel, grown or shrunk to suit the window's width and height. */
+@media (min-width: 961px) {
+  :root { --wrap: min(84vw, 1520px); }
+  .section { --u: clamp(0.84px, min(100vw / 1300, (100svh - 124px) / 700), 1.45px); }
+  .section h2 { font-size: calc(58 * var(--u)); }
+  .section .section__lede { font-size: calc(17.5 * var(--u)); }
+
+  .page { display: flex; flex-direction: column; justify-content: center; min-height: 100svh; padding: 100px 0 32px; }
+  .page > .wrap { flex: none; }
+
+  /* Work: the gallery takes whatever height the words leave */
+  .work.page { padding: 92px 0 28px; }
+  .work .flow { margin-top: calc(26 * var(--u)); --sw: clamp(300px, min(62vw, (100svh - 92px - 28px - 372 * var(--u)) * 1.6), 1180px); }
+  .work .flow__details { margin-top: calc(46 * var(--u)); }
+  .project h3 { font-size: calc(28 * var(--u)); }
+  .project > p:not([class]) { font-size: calc(15.5 * var(--u)); }
+  .project__when { font-size: calc(13 * var(--u)); }
+
+  /* Card sections: the cards stretch to the bottom of the screen */
+  .skills > .wrap, .edu > .wrap, .outside > .wrap { flex: 1; display: flex; flex-direction: column; }
+  .skills__cards { flex: 1; grid-template-rows: 2fr 3fr; margin-top: calc(32 * var(--u)); }
+  .skill { padding: calc(30 * var(--u)) calc(34 * var(--u)); }
+  .skill h3 { font-size: calc(24 * var(--u)); }
+  .skill p { font-size: calc(16 * var(--u)); }
+  .skill .tools { margin-block: auto; padding-top: calc(16 * var(--u)); }
+  .skill--wide .tools { padding: 0; }
+  .tools { row-gap: calc(20 * var(--u)); }
+  .tools li { font-size: calc(13.5 * var(--u)); gap: calc(11 * var(--u)); }
+  .logo, .glyph { width: calc(35 * var(--u)); height: calc(35 * var(--u)); }
+
+  .about__grid { gap: calc(72 * var(--u)); }
+  .about__id { gap: calc(22 * var(--u)); margin: calc(36 * var(--u)) 0 calc(28 * var(--u)); }
+  .about__avatar { width: calc(88 * var(--u)); height: calc(88 * var(--u)); }
+  .about__name { font-size: calc(20 * var(--u)); }
+  .about__facts dt { font-size: calc(12.5 * var(--u)); }
+  .about__facts dd { font-size: calc(15.5 * var(--u)); }
+  .about__bio { font-size: calc(19 * var(--u)); }
+  .about__resume { font-size: calc(17.5 * var(--u)); }
+  .about__now { margin-top: calc(36 * var(--u)); }
+  .about__now li { font-size: calc(15 * var(--u)); }
+  .deck { width: calc(330 * var(--u)); height: calc(410 * var(--u)); }
+  .deck__card { padding: calc(28 * var(--u)); }
+  .deck__card::before { top: calc(76 * var(--u)); font-size: calc(128 * var(--u)); }
+  .deck__title { font-size: calc(36 * var(--u)); }
+  .deck__text { font-size: calc(17 * var(--u)); }
+
+  .edu__grid { flex: 1; grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr); margin-top: calc(32 * var(--u)); }
+  /* Whatever the words leave, and the same on both cards */
+  .school__photo { height: max(110px, calc(100svh - 132px - 446 * var(--u))); }
+  .school__top { margin-bottom: calc(20 * var(--u)); }
+  .school .school__meta { margin-top: auto; padding-top: calc(12 * var(--u)); }
+  .school h3 { font-size: calc(28 * var(--u)); }
+  .school .school__sub, .school .school__degree { font-size: calc(17 * var(--u)); }
+  .school .school__meta { font-size: calc(16 * var(--u)); }
+
+  .outside__grid { flex: 1; grid-auto-rows: 1fr; margin-top: calc(32 * var(--u)); }
+  .hobby { display: flex; flex-direction: column; justify-content: flex-end; padding: calc(30 * var(--u)) calc(34 * var(--u)); }
+  .hobby::before { top: calc(28 * var(--u)); right: calc(32 * var(--u)); font-size: calc(124 * var(--u)); }
+  .hobby h3 { font-size: calc(24 * var(--u)); }
+  .hobby p { max-width: 50ch; min-height: 3.2em; font-size: calc(16.5 * var(--u)); } /* two lines, so titles side by side line up */
+
+  /* Contact shares its screen with the footer */
+  .contact.page { min-height: calc(100svh - 92px); }
+  .section .contact__title { font-size: min(9.6vw, calc(138 * var(--u))); }
+  .contact__lead { font-size: calc(22 * var(--u)); }
+  .contact__text { font-size: calc(17.5 * var(--u)); }
+  .contact__cards { gap: calc(12 * var(--u)); }
+  .ccard__value { font-size: calc(16.5 * var(--u)); }
+}
+
 /* ---------- Tablet and phone ---------- */
 @media (max-width: 960px) {
   .nav__links { display: none; }
@@ -984,6 +1059,8 @@ html.is-modal { overflow: hidden; }
   .project .project__stack { margin-top: 18px; gap: 20px; }
   .project__stack svg { width: 26px; height: 26px; }
   .project .project__links { margin-top: 18px; }
+  .school__top { gap: 12px; }
+  .school__now { font-size: 16px; }
   .skills__head { gap: 16px; }
   .skill--wide { grid-template-columns: 1fr; gap: 36px; }
   .exp__grid { grid-template-columns: 1fr; gap: 0; }
@@ -1024,8 +1101,9 @@ html.is-modal { overflow: hidden; }
 
   .edu__grid { grid-template-columns: 1fr; }
   .school { padding: 26px; }
-  .school__top { margin-bottom: 44px; }
-  .school__logo { height: 50px; }
+  .school__photo { width: calc(100% + 52px); margin: -26px -26px 0; }
+  .school__top { margin-bottom: 24px; }
+  .school__logo { height: 42px; }
   .school__now { font-size: 17px; }
   /* Stacked: the badge sits between the cards, tied to both from above and below */
   .edu__apart { margin: 12px 0; width: 80px; height: 80px; }
