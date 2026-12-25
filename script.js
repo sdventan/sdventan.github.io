@@ -127,31 +127,16 @@ let unit = 0;
 let lastY = scrollY;
 let lastT = 0;
 let heroVisible = true;
-let pace = 1;                // the drift eases down while someone plays the name
-let slow = false;
-// Each letter becomes its own element, so it can move and sing by itself
-[...track.children].forEach((copy) => {
-  const word = document.createElement("b");
-  word.style.font = "inherit";
-  [...copy.textContent].forEach((ch) => {
-    if (ch === " ") { word.append("\u00a0"); return; }
-    const l = document.createElement("i");
-    l.className = "nl";
-    l.textContent = ch;
-    word.append(l);
-  });
-  copy.replaceChildren(word);
-  [...word.children].forEach((l, i) => { l.dataset.i = i; });
-});
+let marqueeFx = false;       // true once the whole script has run and the effects below exist
 function measureMarquee() { unit = track.children[0].getBoundingClientRect().width; }
 function marquee(t) {
   const dt = lastT ? Math.min((t - lastT) / 1000, 0.05) : 0;
   lastT = t;
-  pace += ((slow ? 0.18 : 1) - pace) * Math.min(dt * 5, 1);
-  mx += dir * (46 * pace + boost) * dt;
+  mx += dir * (46 + boost) * dt;
   if (mx <= -unit) mx += unit;
   if (mx > 0) mx -= unit;
   track.style.transform = `translate3d(${mx.toFixed(2)}px, 0, 0)`;
+  if (marqueeFx && heroFxReady) heroFx(dt);
   boost *= 0.94;
   if (heroVisible) requestAnimationFrame(marquee);
   else lastT = 0;
@@ -167,7 +152,7 @@ document.documentElement.classList.toggle("sda", sda);
 function updateHero(y) {
   const was = heroVisible;
   heroVisible = y < innerHeight;
-  if (heroVisible !== was) { hero.classList.toggle("is-covered", !heroVisible); if (!heroVisible) hushChoir(); }
+  if (heroVisible !== was) { hero.classList.toggle("is-covered", !heroVisible); }
   if (heroVisible && !was && !reduceMotion) requestAnimationFrame(marquee);
   if (!heroVisible) return;
   if (sda) return;
@@ -179,198 +164,50 @@ function updateHero(y) {
   heroPhoto.style.transform = `translateX(var(--photo-x)) translateY(${(y * 0.1).toFixed(1)}px)`;
 }
 
-/* ---------- Hero: the name sings ----------
-   Every letter is a voice. Nothing plays until someone presses a letter or
-   the button. Voices are made here, from a buzz shaped into vowels the way a
-   mouth shapes them, so there are no sound files to download. */
-const singBtn = $("singBtn");
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-const VOWELS = {            // the resonances that make a vowel, and how strong each is
-  ah: [[760, 1], [1180, 0.55], [2750, 0.16]],
-  eh: [[560, 1], [1750, 0.4], [2500, 0.16]],
-  ee: [[330, 1], [2150, 0.3], [2950, 0.14]],
-  oo: [[380, 1], [820, 0.35], [2600, 0.05]],
-};
-const vowelOf = (ch) => ({ A: "ah", E: "eh", I: "ee" })[ch.toUpperCase()] || "oo";
-// Left to right the name climbs a G major pentatonic scale, so any run sounds good
-const noteHz = (midi) => 440 * 2 ** ((midi - 69) / 12);
-const letterMidi = (i) => 43 + 12 * Math.floor(i / 5) + [0, 2, 4, 7, 9][i % 5];
-let audio = null;           // { ctx, out }
-const voices = new Set();
-function openAudio() {
-  if (!audio) {
-    const ctx = new AudioCtx();
-    const out = ctx.createGain();
-    out.gain.value = 0.85;
-    const squash = ctx.createDynamicsCompressor();
-    // A small hall: two seconds of fading noise
-    const hall = ctx.createConvolver();
-    const len = Math.floor(ctx.sampleRate * 2);
-    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = ir.getChannelData(c);
-      for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / len) ** 3.2;
-    }
-    hall.buffer = ir;
-    const wet = ctx.createGain();
-    wet.gain.value = 0.32;
-    out.connect(squash);
-    out.connect(hall).connect(wet).connect(squash);
-    squash.connect(ctx.destination);
-    audio = { ctx, out };
-  }
-  if (audio.ctx.state !== "running") audio.ctx.resume();
-  return audio;
+/* ---------- Hero: a light and a little depth follow the pointer ---------- */
+const litName = $("litName");
+const litTrack = litName.firstElementChild;
+const heroLines = hero.querySelector(".hero__lines");
+const heroCard = hero.querySelector(".hero__intro");
+const nameRow = hero.querySelector(".hero__marquee");
+const LIGHT = 260;           // half the width of the light, as in .hero__marquee--lit
+const pointer = { on: false, x: 0, y: 0, sx: 0, sy: 0, px: 0, py: 0 };   // raw, smoothed, and tilt
+let heroFxReady = false;
+function heroFx(dt) {
+  const p = pointer;
+  const k = 1 - Math.exp(-dt * 9);
+  p.sx += (p.x - p.sx) * k;
+  p.sy += (p.y - p.sy) * k;
+  p.px += ((p.on ? p.sx / innerWidth * 2 - 1 : 0) - p.px) * k;
+  p.py += ((p.on ? p.sy / hero.offsetHeight * 2 - 1 : 0) - p.py) * k;
+  // The filled name stays exactly on top of the outlined one
+  litTrack.style.transform = track.style.transform;
+  // Near things move with the pointer, far things against it
+  const by = (el, x, y) => { el.style.translate = `${(p.px * x).toFixed(2)}px ${(p.py * y).toFixed(2)}px`; };
+  by(heroCard, 26, 14);
+  by(heroLines, -14, -8);
+  by(nameRow, -34, -16);
+  litTrack.style.translate = `${(p.px * -34).toFixed(2)}px calc(-50% + ${(p.py * -16).toFixed(2)}px)`;
+  // The photo only ever sits lower, so its cut-off bottom edge never shows
+  heroPhoto.style.translate = `${(p.px * 16).toFixed(2)}px ${(7 + p.py * 7).toFixed(2)}px`;
+  litName.style.setProperty("--lx", `${(p.sx - LIGHT).toFixed(1)}px`);
+  litName.style.setProperty("--ly", `${(p.sy - LIGHT).toFixed(1)}px`);
 }
-// Starts a voice and returns a function that lets it fade out
-function voice(midi, vowel, level = 0.3, at = 0) {
-  const { ctx, out } = openAudio();
-  if (voices.size > 24) return () => {};
-  const t = ctx.currentTime + at;
-  const hz = noteHz(midi);
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(0, t);
-  env.gain.linearRampToValueAtTime(level, t + 0.07);
-  env.gain.setTargetAtTime(level * 0.8, t + 0.07, 0.3);
-  env.connect(out);
-  const throat = ctx.createGain();
-  VOWELS[vowel].forEach(([f, g]) => {
-    const band = ctx.createBiquadFilter();
-    band.type = "bandpass";
-    band.frequency.value = Math.max(f, hz);      // high notes lift the vowel, as singers do
-    band.Q.value = 5;
-    const amp = ctx.createGain();
-    amp.gain.value = g;
-    throat.connect(band).connect(amp).connect(env);
+if (matchMedia("(hover: hover)").matches && !reduceMotion) {
+  litTrack.append(...[...track.children].map((s) => s.cloneNode(true)));
+  hero.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    const r = hero.getBoundingClientRect();
+    pointer.x = e.clientX - r.left;
+    pointer.y = e.clientY - r.top;
+    if (pointer.on) return;
+    pointer.sx = pointer.x;
+    pointer.sy = pointer.y;
+    pointer.on = true;
+    hero.classList.add("has-light");
   });
-  const body = ctx.createBiquadFilter();          // warmth under the vowel
-  body.type = "lowpass";
-  body.frequency.value = hz * 1.6;
-  const bodyAmp = ctx.createGain();
-  bodyAmp.gain.value = 0.3;
-  throat.connect(body).connect(bodyAmp).connect(env);
-  const sway = ctx.createOscillator();
-  const depth = ctx.createGain();
-  sway.frequency.value = 5 + Math.random() * 0.8;
-  depth.gain.setValueAtTime(0, t);
-  depth.gain.linearRampToValueAtTime(14, t + 0.7);
-  sway.connect(depth);
-  const cords = [-7, 6].map((cents) => {
-    const o = ctx.createOscillator();
-    o.type = "sawtooth";
-    o.frequency.value = hz;
-    o.detune.value = cents;
-    depth.connect(o.detune);
-    o.connect(throat);
-    o.start(t);
-    return o;
-  });
-  sway.start(t);
-  let done = false;
-  const release = (after = 0) => {
-    if (done) return;
-    done = true;
-    const end = Math.max(ctx.currentTime + after, t + 0.05);
-    env.gain.cancelScheduledValues(end);
-    env.gain.setTargetAtTime(0, end, 0.12);
-    [...cords, sway].forEach((o) => o.stop(end + 0.9));
-  };
-  const hush = () => { done = true; env.gain.cancelScheduledValues(0); env.gain.setTargetAtTime(0, ctx.currentTime, 0.05); [...cords, sway].forEach((o) => { try { o.stop(ctx.currentTime + 0.4); } catch {} }); };
-  voices.add(hush);
-  cords[0].onended = () => { voices.delete(hush); env.disconnect(); };
-  return release;
-}
-
-let song = [];               // timers of the song that's playing
-let held = null;             // the letter under a pressed pointer
-function light(l, ms) {
-  l.classList.add("is-singing");
-  if (ms) { clearTimeout(l.off); l.off = setTimeout(() => l.classList.remove("is-singing"), ms); }
-}
-function endSong(label = "Sing It Again") {
-  song.forEach(clearTimeout);
-  song = [];
-  slow = Boolean(held);
-  singBtn.setAttribute("aria-pressed", "false");
-  singBtn.textContent = label;
-}
-function hushChoir() {
-  letGo();
-  if (song.length) endSong();
-  voices.forEach((h) => h());
-  track.querySelectorAll(".is-singing").forEach((l) => l.classList.remove("is-singing"));
-}
-// Letters on screen, left to right, leaving out the ones behind the photo's head
-function choirNow() {
-  const head = heroPhoto.getBoundingClientRect();
-  const from = head.left + head.width * 0.25, to = head.left + head.width * 0.6;
-  return [...track.querySelectorAll(".nl")].filter((l) => {
-    const r = l.getBoundingClientRect(), x = r.left + r.width / 2;
-    return x > r.width * 0.3 && x < innerWidth - r.width * 0.3 && (x < from || x > to);
-  });
-}
-const BEAT = 600;
-const SONG = [               // [bass, three held voices, tune as [beat, note, length]]
-  [43, [59, 62, 67], [[0, 71, 1], [1, 74, 1], [2, 79, 2]]],
-  [40, [59, 64, 67], [[0, 79, 1.5], [1.5, 76, 0.5], [2, 71, 2]]],
-  [48, [60, 64, 67], [[0, 76, 1], [1, 79, 1], [2, 76, 1], [3, 74, 1]]],
-  [50, [57, 62, 66], [[0, 74, 1], [1, 78, 1], [2, 81, 2]]],
-  [43, [59, 62, 67], [[0, 79, 5]]],
-];
-function playSong() {
-  openAudio();
-  slow = true;
-  singBtn.setAttribute("aria-pressed", "true");
-  singBtn.textContent = "Stop Singing";
-  // One singer for each part, spread across the screen: bass on the left, tune on the right
-  const sing = (when, midi, beats, seat, vowel, level) => song.push(setTimeout(() => {
-    const ls = choirNow();
-    const l = ls[Math.min(ls.length - 1, Math.floor(seat * ls.length))];
-    voice(midi, vowel, level)(beats * BEAT / 1000 - 0.08);
-    if (l) light(l, beats * BEAT - 90);
-  }, when));
-  SONG.forEach(([bass, chord, tune], bar) => {
-    const at = bar * 4 * BEAT, last = bar === SONG.length - 1;
-    (last ? [[0, 5]] : [[0, 1.4], [1.5, 0.45], [2, 1.9]]).forEach(([b, len]) => sing(at + b * BEAT, bass, len, 0, "oo", 0.42));
-    chord.forEach((n, k) => sing(at + k * 90, n, last ? 5 : 3.8, 0.25 + k * 0.2, "ah", 0.15));
-    tune.forEach(([b, n, len], k) => sing(at + b * BEAT, n, len, 0.82 + (k % 2) * 0.17, k % 2 ? "eh" : "ah", 0.2));
-  });
-  song.push(setTimeout(() => endSong(), (SONG.length - 1) * 4 * BEAT + 5.5 * BEAT));
-}
-function press(l) {
-  if (held && held.l === l) return;
-  letGo();
-  if (!l) return;
-  held = { l, release: voice(letterMidi(Number(l.dataset.i)), vowelOf(l.textContent), 0.32) };
-  slow = true;
-  clearTimeout(l.off);
-  light(l);
-}
-function letGo() {
-  if (!held) return;
-  held.release(0.1);
-  const { l } = held;
-  held = null;
-  slow = song.length > 0;
-  light(l, 160);
-}
-if (AudioCtx) {
-  singBtn.hidden = false;
-  singBtn.addEventListener("click", () => { if (song.length) hushChoir(); else playSong(); });
-  track.addEventListener("pointerdown", (e) => {
-    const l = e.target.closest(".nl");
-    if (!l || e.button !== 0) return;
-    if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
-    press(l);
-  });
-  // Slide across the name to run up and down the scale
-  addEventListener("pointermove", (e) => {
-    if (held) { const l = document.elementFromPoint(e.clientX, e.clientY)?.closest(".nl"); if (l) press(l); }
-  }, { passive: true });
-  addEventListener("pointerup", letGo);
-  addEventListener("pointercancel", letGo);
-  addEventListener("blur", letGo);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) hushChoir(); });
+  hero.addEventListener("pointerleave", () => { pointer.on = false; hero.classList.remove("has-light"); });
+  heroFxReady = true;
 }
 
 /* ---------- Work gallery: a 3D carousel ---------- */
@@ -736,3 +573,4 @@ updateHero(scrollY);
 })();
 
 $("copyYear").textContent = new Date().getFullYear();
+marqueeFx = true;

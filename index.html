@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=53" />
+  <link rel="stylesheet" href="styles.css?v=57" />
   <script>
     (function () {
       var d = document.documentElement, t = null;
@@ -79,6 +79,9 @@
         </div>
       </div>
 
+      <!-- The same name filled in, seen only where the pointer's light falls -->
+      <div class="hero__marquee hero__marquee--lit" id="litName" aria-hidden="true"><div class="marquee__track"></div></div>
+
       <picture class="hero__photo" id="heroPhoto">
         <source srcset="assets/headshot-cutout.webp?v=6 1x, assets/headshot-cutout@2x.webp?v=6 2x" type="image/webp" />
         <img src="assets/headshot-cutout.png?v=6" alt="Stephen Ventanilla in a dark suit and red tie, arms crossed" width="860" height="936" fetchpriority="high" />
@@ -89,8 +92,6 @@
         <p>Data analyst and full-stack developer. MIS at the University of Houston and Data Science at the Asian Institute of Management, Class of 2027.</p>
         <p class="hero__open"><span class="dot" aria-hidden="true"></span>Open to data and full-stack roles</p>
       </div>
-
-      <button class="btn btn--sm hero__sing" id="singBtn" type="button" aria-pressed="false" hidden>Make My Name Sing</button>
 
       <a class="hero__scroll" href="#work"><span>Scroll Down</span></a>
     </section>
@@ -562,6 +563,6 @@
     </div>
   </template>
 
-  <script src="script.js?v=41"></script>
+  <script src="script.js?v=43"></script>
 </body>
 </html>
