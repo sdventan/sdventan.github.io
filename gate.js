@@ -175,16 +175,16 @@
 
   /* ---------- Hands: the badge has to be dragged ---------- */
   let drag = null, idle = 0;
-  // If nobody drags it, it swings toward the reader now and then as a hint
-  function nudge() {
+  // If nobody drags it, the reader pulses now and then. The badge itself never
+  // moves on its own: near a cursor, that looks like it's being pulled
+  function hint() {
     if (state !== "idle" || hold) return;
-    end.px -= Math.sign(spot.x - end.x) * 5;
     reader.classList.remove("is-calling");
     void reader.offsetWidth;
     reader.classList.add("is-calling");
     later(4500);
   }
-  const later = (ms) => { clearTimeout(idle); idle = setTimeout(nudge, ms); };
+  const later = (ms) => { clearTimeout(idle); idle = setTimeout(hint, ms); };
   later(4000);
   badge.addEventListener("pointerdown", (e) => {
     if (state !== "idle" || e.button !== 0) return;
@@ -205,7 +205,7 @@
     drag = null;
     gate.classList.remove("is-held");
     if (state !== "idle") return;
-    if (!moved) { nudge(); return; }        // a plain click only shows what to do
+    if (!moved) { hint(); return; }        // a plain click only shows what to do
     // A quick flick can land on the reader before the badge catches up
     if (onReader(hold)) { scan(320); return; }
     hold = null;
