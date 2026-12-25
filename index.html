@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=47" />
+  <link rel="stylesheet" href="styles.css?v=49" />
   <script>
     (function () {
       var d = document.documentElement, t = null;
@@ -99,14 +99,19 @@
       <div class="wrap section__head">
         <div>
           <h2 class="type">Selected Work</h2>
-          <p class="section__lede reveal">Research, machine learning, and software that real customers and staff use every day.</p>
+          <p class="section__lede reveal" id="workLede">Research, machine learning, and software that real customers and staff use every day.</p>
+          <div class="flow__filter" id="flowFilter" tabindex="-1" hidden>
+            <p role="status" id="flowFilterText"></p>
+            <button class="text-btn" id="flowAll" type="button">Show All</button>
+            <button class="text-btn" id="flowBack" type="button">Back To Skills</button>
+          </div>
         </div>
         <div class="section__tools reveal">
           <div class="flow__controls">
             <button class="icon-btn icon-btn--line" id="flowPrev" type="button" aria-label="Previous project">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>
             </button>
-            <p class="flow__count" aria-live="polite"><span id="flowNow">1</span> / 5</p>
+            <p class="flow__count" aria-live="polite"><span id="flowNow">1</span> / <span id="flowTotal">5</span></p>
             <button class="icon-btn icon-btn--line" id="flowNext" type="button" aria-label="Next project">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
             </button>
@@ -130,7 +135,7 @@
 
       <div class="wrap">
         <div class="flow__details" id="flowDetails">
-          <article class="project">
+          <article class="project" data-tools="Python, PyTorch, PyTorch Geometric, NetworkX">
             <p class="project__when">Undergraduate Thesis, AIM, 2026</p>
             <h3>Pharmacogenomic Network Analysis</h3>
             <p>Can language models read free-text pharmacogenomic annotations and say whether each drug and gene-variant link is beneficial, harmful or neutral? We cleaned and combined 22,000+ ClinPGx records covering 651 drugs and 2,955 gene variants, hand-labelled 200 as ground truth, and benchmarked BERT, LLaMA and GPT-4o-mini against them (the best reached 64% accuracy). From those labels we built drug and gene graphs in PyTorch Geometric and NetworkX with 3,606 nodes and over 100,000 edges, then used Louvain clustering to see what groups together.</p>
@@ -138,7 +143,7 @@
             <p class="project__links"><a class="arrow-link" href="https://github.com/sdventan/genomic-gnn-thesis" target="_blank" rel="noopener">Read The Code</a></p>
           </article>
 
-          <article class="project">
+          <article class="project" data-tools="Python, TensorFlow, Keras, scikit-learn, SHAP, AWS">
             <p class="project__when">Team Coursework, AIM, 2025</p>
             <h3>Applied Machine Learning Projects</h3>
             <p>We built a balanced set of 20,000 real (NVIDIA FFHQ) and StyleGAN2-generated faces, including our own scraper, and trained a CNN that told them apart with 87% validation accuracy, beating a pretrained EfficientNetB0. In a clinical AI audit, we traced a newborn risk model's mistakes to flawed preprocessing and accuracy-only evaluation, then rebuilt it as a Random Forest explained with SHAP values. Other labs covered fraud detection, rule mining on Steam games, ARIMA forecasting and an AWS-deployed recommender.</p>
@@ -146,7 +151,7 @@
             <p class="project__links"><a class="arrow-link" href="https://github.com/sdventan/aim-ds-cases" target="_blank" rel="noopener">Read The Code</a></p>
           </article>
 
-          <article class="project">
+          <article class="project" data-tools="SQL, TypeScript, Next.js, PostgreSQL, Claude API">
             <p class="project__when">VClub Vending, 2026</p>
             <h3>Vending Inventory &amp; Sales App</h3>
             <p>The inventory and sales app VClub Vending runs on. It tracks stock across three machines and a warehouse with an append-only ledger, so every change is recorded and nothing is overwritten. Supplier receipts are read with the Claude API instead of typed in by hand.</p>
@@ -154,7 +159,7 @@
             <p class="project__links"><a class="arrow-link" href="https://github.com/sdventan/vclub-inventory-system" target="_blank" rel="noopener">Read The Code</a></p>
           </article>
 
-          <article class="project">
+          <article class="project" data-tools="SQL, JavaScript, Node.js, Express, PostgreSQL, AWS">
             <p class="project__when">VClub Vending, 2026, In Progress</p>
             <h3>Custom Phone Case Ordering</h3>
             <p>Customers pick their phone, upload their own design, pay, and choose pickup or delivery. Stock is held during checkout so two people can't buy the last case, payment webhooks confirm each order, and staff work from a queue that follows each case through printing and handoff. I designed it from requirements and state diagrams before writing code.</p>
@@ -162,7 +167,7 @@
             <p class="project__links"><a class="arrow-link" href="https://github.com/sdventan/phone-case-lab" target="_blank" rel="noopener">Read The Code</a></p>
           </article>
 
-          <article class="project">
+          <article class="project" data-tools="JavaScript, Node.js, Express, AWS">
             <p class="project__when">Team Project, UH MIS 3371, 2026</p>
             <h3>Backyard Live Concert Ticketing</h3>
             <p>A walk-in-only venue moved its door sales online. Customers browse shows and lineups, check what's left, buy in three steps, and get a confirmation number to look the order up later. Every order is checked against the venue's rules on the server.</p>
@@ -186,7 +191,7 @@
       <div class="wrap skills__grid">
         <div class="skills__intro">
           <h2 class="type">What I Can Do</h2>
-          <p class="section__lede reveal">I work along the whole path of data: collecting and cleaning it, modelling it, and building the software people use to act on it. Point at a card to see which tools it uses.</p>
+          <p class="section__lede reveal">I work along the whole path of data: collecting and cleaning it, modelling it, and building the software people use to act on it. Pick a tool to see the projects I built with it.</p>
           <ul class="tools reveal" id="tools" aria-label="Tools I use">
             <li data-group="data" style="--icon: url(https://cdn.jsdelivr.net/npm/simple-icons@16/icons/python.svg); --brand: #3776ab"><span class="logo" aria-hidden="true"></span>Python</li>
             <li data-group="data" style="--brand: #4479a1"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3" /><path d="M4 5.5v13c0 1.66 3.58 3 8 3s8-1.34 8-3v-13c0 1.66-3.58 3-8 3s-8-1.34-8-3Z" /><path class="cut-line" d="M4 10.8c0 1.66 3.58 3 8 3s8-1.34 8-3M4 15.6c0 1.66 3.58 3 8 3s8-1.34 8-3" /></svg>SQL</li>
@@ -569,6 +574,6 @@
     </div>
   </template>
 
-  <script src="script.js?v=36"></script>
+  <script src="script.js?v=38"></script>
 </body>
 </html>
