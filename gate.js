@@ -1,11 +1,14 @@
 /* The entrance: a visitor badge on a lanyard, a card reader, and doors that
-   open onto the hero. The small script in <head> decides whether it plays
-   (first visit only, never on a link to a section, never with reduced motion). */
+   open onto the site. It plays on every visit and refresh, except for people who
+   ask for reduced motion (the small script in <head> decides). The badge only
+   works by dragging it; Skip and Esc are there for anyone who can't. */
 (() => {
   const root = document.documentElement;
   const gate = document.getElementById("gate");
   if (!root.classList.contains("gated")) { gate.remove(); return; }
   window.gateReady = true;
+  // A refresh opens onto the top of the page, not wherever it was scrolled to
+  if (!location.hash) { history.scrollRestoration = "manual"; scrollTo(0, 0); }
 
   const q = (s) => gate.querySelector(s);
   const badge = q(".badge"), reader = q(".reader"), screen = q(".reader__screen"), skip = q(".gate__skip");
@@ -127,7 +130,7 @@
       requestAnimationFrame(move);
     });
   }
-  async function scan(ms = 200) {
+  async function scan(ms) {
     if (state !== "idle") return;
     state = "scanning";
     drag = null;
@@ -149,7 +152,6 @@
     if (state === "open") return;
     state = "open";
     clearTimeout(idle);
-    try { localStorage.setItem("badged", "1"); } catch {}
     hold = null;
     root.classList.remove("gated");        // the hero's own entrance starts now
     root.classList.add("gate-opening");
@@ -171,10 +173,19 @@
     removeEventListener("resize", measure);
   }
 
-  /* ---------- Hands: drag it, tap it, use the keyboard, or do nothing ---------- */
+  /* ---------- Hands: the badge has to be dragged ---------- */
   let drag = null, idle = 0;
-  const later = (ms) => { clearTimeout(idle); idle = setTimeout(() => scan(1000), ms); };
-  later(4500);
+  // If nobody drags it, it swings toward the reader now and then as a hint
+  function nudge() {
+    if (state !== "idle" || hold) return;
+    end.px -= Math.sign(spot.x - end.x) * 5;
+    reader.classList.remove("is-calling");
+    void reader.offsetWidth;
+    reader.classList.add("is-calling");
+    later(4500);
+  }
+  const later = (ms) => { clearTimeout(idle); idle = setTimeout(nudge, ms); };
+  later(4000);
   badge.addEventListener("pointerdown", (e) => {
     if (state !== "idle" || e.button !== 0) return;
     clearTimeout(idle);
@@ -194,28 +205,22 @@
     drag = null;
     gate.classList.remove("is-held");
     if (state !== "idle") return;
-    if (!moved) return;
-    badge.dataset.dragged = "1";
+    if (!moved) { nudge(); return; }        // a plain click only shows what to do
     // A quick flick can land on the reader before the badge catches up
     if (onReader(hold)) { scan(320); return; }
     hold = null;
-    later(8000);
+    later(5000);
   };
   badge.addEventListener("pointerup", drop);
   badge.addEventListener("pointercancel", drop);
-  // A plain click or Enter sends the badge over by itself
-  badge.addEventListener("click", () => {
-    if (badge.dataset.dragged) { delete badge.dataset.dragged; return; }
-    scan(800);
-  });
   skip.addEventListener("click", open);
   gate.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
   gate.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
   addEventListener("keydown", (e) => {
     if (state === "open") return;
     if (e.key === "Escape") open();
-    else if (["PageDown", "PageUp", "End", "Home", "ArrowDown", "ArrowUp"].includes(e.key)) e.preventDefault();
+    else if (["PageDown", "PageUp", "End", "Home", "ArrowDown", "ArrowUp"].includes(e.key) || (e.key === " " && e.target !== skip)) e.preventDefault();
   });
   addEventListener("resize", measure);
-  badge.focus({ preventScroll: true });
+  gate.focus({ preventScroll: true });
 })();

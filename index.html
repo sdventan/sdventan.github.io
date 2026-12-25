@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=61" />
+  <link rel="stylesheet" href="styles.css?v=62" />
   <script>
     (function () {
       var d = document.documentElement, t = null;
@@ -21,11 +21,8 @@
       try { t = localStorage.getItem("theme"); } catch (e) {}
       if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       d.dataset.theme = t;
-      // The badge entrance: first visit only, never on a link to a section or
-      // with reduced motion. ?enter plays it again.
-      var again = /[?&]enter\b/.test(location.search), seen = true;
-      try { seen = Boolean(localStorage.getItem("badged")); } catch (e) {}
-      if ((again || (!seen && !location.hash)) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // The badge entrance (gate.js) plays every time, unless motion is reduced
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         d.classList.add("gated");
         // If the entrance can't start for any reason, let people straight in
         setTimeout(function () { if (!window.gateReady) d.classList.remove("gated"); }, 4000);
@@ -35,18 +32,18 @@
 </head>
 <body>
   <!-- The entrance (gate.js). Shown only while <html> has the class "gated" -->
-  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Scan your visitor badge to come in">
+  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Drag the visitor badge onto the reader to come in, or press Skip" tabindex="-1">
     <div class="door door--left" aria-hidden="true"><span class="door__word">Come</span></div>
     <div class="door door--right">
       <span class="door__word" aria-hidden="true">In</span>
       <div class="reader">
         <svg class="reader__waves" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 18a9 9 0 0 1 0 12" /><path d="M22 13a17 17 0 0 1 0 22" /><path d="M29 8a25 25 0 0 1 0 32" /></svg>
-        <p class="reader__screen" role="status">Tap Badge Here</p>
+        <p class="reader__screen" role="status">Drag Badge Here</p>
         <span class="reader__light" aria-hidden="true"></span>
       </div>
     </div>
     <svg class="lanyard" aria-hidden="true"><path class="strap" /><path class="strap" /><path class="stitch" /><path class="stitch" /></svg>
-    <button class="badge" type="button" aria-label="Visitor badge: press to scan it and come in">
+    <div class="badge">
       <span class="badge__clip" aria-hidden="true"></span>
       <span class="badge__card">
         <span class="badge__title">Visitor</span>
@@ -55,7 +52,7 @@
         <span class="stamp" aria-hidden="true"><b>Admitted</b><span class="stamp__date"></span></span>
         <span class="badge__scan" aria-hidden="true"></span>
       </span>
-    </button>
+    </div>
     <button class="btn btn--line btn--sm gate__skip" type="button">Skip</button>
   </div>
   <div id="top"></div>
@@ -596,7 +593,7 @@
     </div>
   </template>
 
-  <script src="gate.js?v=6"></script>
+  <script src="gate.js?v=7"></script>
   <script src="script.js?v=43"></script>
 </body>
 </html>
