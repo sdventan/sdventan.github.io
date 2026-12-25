@@ -169,7 +169,6 @@ const projects = [...document.querySelectorAll(".project")];
 const flowNow = $("flowNow");
 const N = slides.length;
 let current = 0;
-let matches = null;          // indexes of the projects that use the picked tool, or null for all
 function layoutFlow() {
   const sw = slides[0].offsetWidth;
   const gap = sw * (innerWidth < 640 ? 0.66 : 0.52);
@@ -185,9 +184,7 @@ function layoutFlow() {
     if (jump) s.style.transition = "none";
     s.style.transform = `translateX(-50%) translateX(${d * gap}px) translateZ(${-a * 160}px) rotateY(${-Math.sign(d) * 34}deg)`;
     s.style.opacity = a > 2 ? 0 : 1;
-    const match = matches && matches.includes(i);
-    s.style.setProperty("--dim", d === 0 ? 0 : match ? 0.12 : matches ? 0.9 : [0, 0.58, 0.84][Math.min(a, 2)]);
-    s.classList.toggle("is-match", Boolean(match) && d !== 0);
+    s.style.setProperty("--dim", [0, 0.58, 0.84][Math.min(a, 2)]);
     s.style.zIndex = 10 - a;
     s.classList.toggle("is-active", d === 0);
     if (jump) { s.offsetWidth; s.style.transition = ""; }
@@ -197,23 +194,15 @@ function layoutFlow() {
     p.classList.toggle("is-active", on);
     p.inert = !on;
   });
-  flowNow.textContent = (matches ? matches.indexOf(current) : current) + 1;
-  $("flowTotal").textContent = matches ? matches.length : N;
-  $("flowPrev").disabled = $("flowNext").disabled = Boolean(matches) && matches.length < 2;
+  flowNow.textContent = current + 1;
 }
 function go(i) { current = (i + N) % N; layoutFlow(); }
-// One project along; with a tool picked, one matching project along
-function step(dir) {
-  if (!matches) { go(current + dir); return; }
-  const n = matches.length;
-  go(matches[(matches.indexOf(current) + dir + n) % n]);
-}
-$("flowPrev").addEventListener("click", () => step(-1));
-$("flowNext").addEventListener("click", () => step(1));
+$("flowPrev").addEventListener("click", () => go(current - 1));
+$("flowNext").addEventListener("click", () => go(current + 1));
 $("work").addEventListener("keydown", (e) => {
   if (e.target.closest("input, textarea")) return;
-  if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
-  if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
 });
 let downX = null;
 stage.addEventListener("pointerdown", (e) => { downX = e.clientX; });
@@ -221,12 +210,9 @@ stage.addEventListener("pointerup", (e) => {
   if (downX === null) return;
   const dx = e.clientX - downX;
   downX = null;
-  if (Math.abs(dx) > 40) { step(dx < 0 ? 1 : -1); return; }
+  if (Math.abs(dx) > 40) { go(current + (dx < 0 ? 1 : -1)); return; }
   const slide = e.target.closest(".flow__slide");
-  if (!slide || slide.classList.contains("is-active")) return;
-  const i = slides.indexOf(slide);
-  if (matches && !matches.includes(i)) pickTool(null);   // a dimmed project: back to all of them
-  go(i);
+  if (slide && !slide.classList.contains("is-active")) go(slides.indexOf(slide));
 });
 stage.addEventListener("pointercancel", () => { downX = null; });
 layoutFlow();
@@ -250,56 +236,6 @@ skillCards.forEach((c) => c.addEventListener("click", () => {
   pinned = pinned === c.dataset.group ? null : c.dataset.group;
   lightGroup(pinned);
 }));
-
-/* ---------- Skills to work: pick a tool, see the projects built with it ---------- */
-const flowFilter = $("flowFilter");
-const projectTools = projects.map((p) => p.dataset.tools.split(", "));
-let pickedBtn = null;
-// The label only: some icons are drawn with letters of their own
-const toolName = (el) => el.lastChild.textContent.trim();
-function pickTool(btn) {
-  if (pickedBtn) pickedBtn.setAttribute("aria-pressed", "false");
-  pickedBtn = btn;
-  $("workLede").hidden = Boolean(btn);
-  flowFilter.hidden = !btn;
-  matches = null;
-  if (btn) {
-    btn.setAttribute("aria-pressed", "true");
-    const name = toolName(btn);
-    matches = projectTools.flatMap((t, i) => (t.includes(name) ? [i] : []));
-    if (!matches.includes(current)) current = matches[0];
-    const b = document.createElement("strong");
-    b.textContent = name;
-    $("flowFilterText").replaceChildren(b, ` in ${matches.length} ${matches.length === 1 ? "project" : "projects"}`);
-  }
-  layoutFlow();
-}
-const glide = reduceMotion ? "instant" : "smooth";
-[...toolsList.children].forEach((li) => {
-  // Only tools a project really uses can be picked
-  if (!projectTools.some((t) => t.includes(toolName(li)))) return;
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.setAttribute("aria-pressed", "false");
-  btn.append(...li.childNodes);
-  li.append(btn);
-  btn.addEventListener("click", () => {
-    if (btn === pickedBtn) { pickTool(null); return; }
-    pickTool(btn);
-    $("work").scrollIntoView({ behavior: glide });
-    flowFilter.focus({ preventScroll: true });
-  });
-});
-$("flowAll").addEventListener("click", () => {
-  pickTool(null);
-  $("flowNext").focus({ preventScroll: true });
-});
-$("flowBack").addEventListener("click", () => {
-  const btn = pickedBtn;
-  pickTool(null);
-  $("skills").scrollIntoView({ behavior: glide });
-  btn.focus({ preventScroll: true });
-});
 
 /* ---------- About: a deck of cards you can toss ---------- */
 const deck = $("deck");
